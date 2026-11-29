@@ -273,20 +273,18 @@ class October24ConcertAcceptance(unittest.TestCase):
             with self.subTest(language=lang):
                 listing = Document(ROOT / prefix / "concerts.html").root
                 upcoming = list(listing.find('article', cls='upc'))
-                self.assertEqual(len(upcoming), 1)
-                self.assertIn('/' + prefix + 'concerts/towards-the-stars-29112026.html', links(upcoming[0]))
+                self.assertEqual(len(upcoming), 0)
                 archive = section(listing, "archive")
                 route = f"/{prefix}{SLUG}"
                 archive_links = [href for href in links(archive) if "/concerts/" in href]
                 self.assertTrue(archive_links)
                 self.assertIn(route, archive_links)
+                self.assertIn(f"/{prefix}concerts/towards-the-stars-29112026.html", archive_links)
                 self.assertIn(title, text(archive))
                 self.assertIn("24.10", text(archive))
                 self.assertFalse(ticket_links(archive), "Archived concerts must not advertise ticket sales")
                 home = Document(ROOT / prefix / "index.html").root
-                self.assertEqual(ticket_links(next(home.find("main"))), [
-                    "https://eventmate.app/events/share/koncert-zirkam-nazustric?locale=" + lang,
-                ])
+                self.assertEqual(ticket_links(next(home.find("main"))), [])
 
     def test_performer_layouts_css_keeps_desktop_and_mobile_distinct(self):
         css_text = (ROOT / "assets" / "performer-layouts.css").read_text(encoding="utf-8")
