@@ -298,40 +298,28 @@ class LandingArtistsAcceptance(unittest.TestCase):
                     self.assertEqual(len(credits), 1, "Link the existing credited name exactly once")
                     self.assertEqual(credits[0].attrs.get("href"), "https://rusanivsky.com/")
 
-    def test_home_preserves_ticket_programme_and_combined_media_access(self):
+    def test_home_preserves_media_access(self):
         for prefix, locale in (("", "uk"), ("en/", "en")):
             with self.subTest(language=locale):
                 doc = Document(ROOT / prefix / "index.html").root
                 scenes = {n.attrs.get("id"): n for n in doc.find(cls="home-scene")}
                 self.assertIn("intro", scenes)
-                intro_links = links(scenes["intro"])
-                self.assertTrue(any(href in {f"/{prefix}concert.html", f"/{prefix}concerts/towards-the-stars-29112026.html"} for href in intro_links))
-                self.assertIn("https://eventmate.app/events/share/koncert-zirkam-nazustric?locale=" + ("en" if prefix else "uk"), intro_links)
+                self.assertEqual(list(scenes["intro"].find("aside")), [])
                 self.assertIn("media", scenes)
                 self.assertIn(f"/{prefix}photo.html", links(scenes["media"]))
                 self.assertIn(f"/{prefix}video.html", links(scenes["media"]))
 
-    def test_public_ticket_links_use_confirmed_event(self):
-        sticky_targets = {
-            "concert.html": "https://eventmate.app/events/share/koncert-zirkam-nazustric?locale=uk",
-            "en/concert.html": "https://eventmate.app/events/share/koncert-zirkam-nazustric?locale=en",
-            "concerts/towards-the-stars-29112026.html": "https://eventmate.app/events/share/koncert-zirkam-nazustric?locale=uk",
-            "en/concerts/towards-the-stars-29112026.html": "https://eventmate.app/events/share/koncert-zirkam-nazustric?locale=en",
-        }
+    def test_public_pages_have_no_active_ticket_sales(self):
         for path in public_pages():
             rel = path.relative_to(ROOT).as_posix()
             with self.subTest(page=rel):
                 doc = Document(path).root
-                self.assertTrue(all(href.split("?")[0] in {"https://eventmate.app/events/share/koncert-zirkam-nazustric"} for href in links(doc) if urlsplit(href).hostname == "eventmate.app"))
+                self.assertFalse([href for href in links(doc) if urlsplit(href).hostname == "eventmate.app"],
+                                 f"{rel} must not link to active eventmate sales when no concert is upcoming")
                 sticky = list(doc.find(cls="sticky-buy"))
                 subnav_links = [href for nav in doc.find(cls="subnav") for r in nav.find(cls="r") for href in links(r)]
-                if rel in sticky_targets:
-                    self.assertEqual(len(sticky), 1, f"{rel} must have .sticky-buy")
-                    self.assertEqual(links(sticky[0]), [sticky_targets[rel]])
-                    self.assertEqual(subnav_links, [sticky_targets[rel]], f"{rel} must have .subnav .r ticket CTA")
-                else:
-                    self.assertFalse(sticky, f"{rel} must not have .sticky-buy")
-                    self.assertFalse(subnav_links, f"{rel} must not have .subnav .r ticket CTA")
+                self.assertFalse(sticky, f"{rel} must not have .sticky-buy")
+                self.assertFalse(subnav_links, f"{rel} must not have .subnav .r ticket CTA")
                 for status in doc.find(cls="status"):
                     self.assertNotIn('status-pending', status.attrs.get('class', '').split())
 

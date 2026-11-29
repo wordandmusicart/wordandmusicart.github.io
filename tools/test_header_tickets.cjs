@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* The ticket buttons link directly to the current concert in both languages. */
+/* The header ticket buttons keep their concert links in the DOM and stay hidden when no sale is active. */
 const assert = require('node:assert/strict');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/rusanivsky/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const BASE = process.env.SITE_URL || 'http://127.0.0.1:4175';
@@ -23,10 +23,7 @@ const BASE = process.env.SITE_URL || 'http://127.0.0.1:4175';
               assert.deepEqual(await buttons.evaluateAll(links => links.map(link => link.getAttribute('href'))),
                 [destination, destination]);
               if (width === 390 && javaScriptEnabled) await page.locator('.menu-btn').click();
-              if (width === 1440 || javaScriptEnabled) {
-                await buttons.filter({visible: true}).click();
-                await page.waitForURL(BASE + destination);
-              }
+              assert.equal(await buttons.filter({visible: true}).count(), 0);
             }
           } finally {
             await context.close();
@@ -34,7 +31,7 @@ const BASE = process.env.SITE_URL || 'http://127.0.0.1:4175';
         }
       }
     }
-    console.log('Header ticket links passed in both languages');
+    console.log('Header ticket links preserved and hidden in both languages');
   } finally {
     await browser.close();
   }

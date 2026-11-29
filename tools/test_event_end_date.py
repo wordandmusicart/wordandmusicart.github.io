@@ -62,19 +62,14 @@ def events(page):
 
 
 class EventSchemaTest(unittest.TestCase):
-    def test_current_alias_preserves_confirmed_november_29_offer_and_time_range(self):
+    def test_current_alias_archives_november_29_without_offer_and_keeps_time_range(self):
         for prefix, lang in (("", "uk"), ("en/", "en")):
             page = (ROOT / prefix / "concert.html").read_text(encoding="utf-8")
-            event, = events(page)
-            self.assertEqual(event['startDate'], '2026-11-29T14:00:00+02:00')
-            self.assertEqual(event['endDate'], '2026-11-29T15:20:00+02:00')
-            self.assertEqual(event['offers']['url'], 'https://eventmate.app/events/share/koncert-zirkam-nazustric?locale=' + lang)
-            self.assertEqual(event['offers']['price'], '250')
-            self.assertEqual(event['offers']['priceCurrency'], 'UAH')
+            self.assertFalse(events(page), "Archived concert must not advertise a current event or offer")
             hero = re.search(r'<section class="c-hero.*?</section>', page, re.S).group(0)
             self.assertEqual(fact(hero, LABELS[lang][1]), '29.11.2026')
             self.assertEqual(fact(hero, LABELS[lang][0]), '14:00–15:20')
-            self.assertEqual(fact(hero, 'Ціна' if lang == 'uk' else 'Price'), '250 ₴')
+            self.assertIsNone(fact(hero, 'Ціна' if lang == 'uk' else 'Price'))
 
     def assert_october_24(self, page, lang):
         self.assertFalse(events(page), "Completed concert must not advertise a current event or offer")
