@@ -58,7 +58,7 @@ async function rendered(page, mode, {picture = true} = {}) {
     assert.ok(result.lightLogos.length && result.darkLogos.length, 'Both logo variants must exist');
     assert.ok(result.lightLogos.every(shown => shown === (mode === 'light')), 'Light-mode logos must follow chosen theme');
     assert.ok(result.darkLogos.every(shown => shown === (mode === 'dark')), 'Dark-mode logos must follow chosen theme');
-    if (picture) {
+    if (picture && result.banner) {
       assert.ok(!result.placeholder, 'Owner supplied actual November artwork');
       assert.match(result.banner || '', mode === 'dark'
         ? /towards-the-stars-29112026-banner-light[-.]/

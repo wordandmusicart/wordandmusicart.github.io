@@ -70,28 +70,12 @@ async function scroll(page, fraction) {
       }
     }
     for (const prefix of ['', 'en/']) for (const route of ['concert.html', 'concerts/towards-the-stars-29112026.html']) {
-      for (const width of [320, 390, 1440]) {
-        await test(`${prefix + route} November concert has usable content and confirmed ticket offer at ${width}px`, width, async page => {
+      for (const width of [320, 390, 900, 1440]) {
+        await test(`${prefix + route} archived November 29 concert retains usable navigation without sale actions at ${width}px`, width, async page => {
           await open(page, '/' + prefix + route);
-          const buy = page.locator('.c-hero .c-cta a[href*="eventmate.app"]');
-          assert.equal(await buy.count(), 1);
-          assert.equal(await buy.getAttribute('href'), 'https://eventmate.app/events/share/koncert-zirkam-nazustric?locale=' + (prefix ? 'en' : 'uk'));
-          assert.ok(await buy.isVisible());
-          const sticky = page.locator('.sticky-buy');
-          assert.equal(await sticky.count(), 1);
-          assert.equal(await sticky.locator('a').getAttribute('href'), 'https://eventmate.app/events/share/koncert-zirkam-nazustric?locale=' + (prefix ? 'en' : 'uk'));
-          if (width <= 900) {
-            assert.equal(await sticky.evaluate(n => getComputedStyle(n).opacity), '0', 'Mobile sticky bar starts hidden while hero CTA is visible');
-            await scroll(page, 0.5);
-            assert.ok(await sticky.isVisible(), 'Mobile sticky ticket bar must be visible after scrolling past hero CTA');
-            assert.equal(await sticky.evaluate(n => getComputedStyle(n).opacity), '1');
-            await scroll(page, 0);
-          } else {
-            assert.ok(!(await sticky.isVisible()), 'Desktop hides mobile sticky ticket bar');
-            assert.ok(await page.locator('.subnav .r a').isVisible(), 'Desktop subnav CTA must be visible');
-          }
-          assert.equal(await page.locator('.status-pending').count(), 0);
-          assert.equal(await page.locator('.c-hero .poster-placeholder').count(), 0);
+          assert.equal(await page.locator('.sticky-buy').count(), 0);
+          assert.equal(await page.locator('main a[href*="eventmate.app"]').count(), 0);
+          assert.equal(await page.locator('.status').count(), 0);
           assert.equal(await page.locator('.c-hero .poster img').count(), 1);
           const poster = await page.locator('.c-hero .poster img').boundingBox();
           assert.ok(poster.width > 0 && poster.height > 0, 'Supplied November poster must be visible');
@@ -103,6 +87,10 @@ async function scroll(page, fraction) {
             await link.click();
             assert.equal(new URL(page.url()).hash, '#' + identity);
             assert.ok(await page.locator('#' + identity).isVisible());
+          }
+          for (const fraction of [0, 0.5, 1]) {
+            await scroll(page, fraction);
+            assert.equal(await page.locator('.sticky-buy').count(), 0);
           }
         });
       }

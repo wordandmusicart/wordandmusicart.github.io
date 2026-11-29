@@ -45,15 +45,12 @@ def facts(doc):
 
 
 class OctoberRolloverAcceptance(unittest.TestCase):
-    def test_home_announces_november_29_with_tickets_and_retains_latest_archive(self):
+    def test_home_retains_latest_archive_without_upcoming(self):
         for prefix, lang in (("", "uk"), ("en/", "en")):
             doc = Document(ROOT / prefix / "index.html").root
-            announced = next(doc.find("aside"))
-            self.assertIn('29.11', announced.text())
-            self.assertIn('Зіркам назустріч' if lang == 'uk' else 'Towards the Stars', announced.text())
-            self.assertIn('https://eventmate.app/events/share/koncert-zirkam-nazustric?locale=' + lang, links(announced))
-            self.assertIn('/' + prefix + NOVEMBER_29, links(announced))
+            self.assertEqual(list(doc.find("aside")), [])
             archive = section(doc, 'past-concerts')
+            self.assertIn('/' + prefix + NOVEMBER_29, links(archive))
             self.assertIn('/' + prefix + WINGS_OCTOBER_24, links(archive))
 
     def test_current_and_named_routes_show_identical_confirmed_programme(self):
@@ -95,19 +92,18 @@ class OctoberRolloverAcceptance(unittest.TestCase):
         for prefix in ("", "en/"):
             doc = Document(ROOT / prefix / "concerts.html").root
             upcoming = list(doc.find("article", "upc"))
-            self.assertEqual(len(upcoming), 1)
-            self.assertIn('/' + prefix + NOVEMBER_29, links(upcoming[0]))
+            self.assertEqual(len(upcoming), 0)
             archive = section(doc, "archive")
             archive_routes = {urlsplit(href).path for href in links(archive)
                               if urlsplit(href).path.startswith("/" + prefix + "concerts/")}
             expected_archive = {"/" + prefix + "concerts/" + slug + ".html"
-                                for slug in set(KNOWN_ARCHIVE_RANGES) | UNKNOWN_ARCHIVE_STARTS} | {"/" + prefix + slug for slug in (WINGS_OCTOBER_24, NOVEMBER_22)}
+                                for slug in set(KNOWN_ARCHIVE_RANGES) | UNKNOWN_ARCHIVE_STARTS} | {"/" + prefix + slug for slug in (WINGS_OCTOBER_24, NOVEMBER_22, NOVEMBER_29)}
             self.assertEqual(archive_routes, expected_archive,
-                             "Adding a future date must preserve the exact archived concert set")
+                             "Archiving November 29 must preserve the exact archived concert set")
             self.assertIn("/" + prefix + VIVRE, archive_routes)
             self.assertIn("/" + prefix + WINGS, archive_routes)
             self.assertIn("/" + prefix + WINGS_OCTOBER_24, archive_routes)
-            self.assertEqual([list(n.find(cls='d'))[0].text().strip() for n in upcoming], ['29.11'])
+            self.assertIn("/" + prefix + NOVEMBER_29, archive_routes)
 
     def test_facts_have_one_time_range_and_no_separate_endpoint_cells(self):
         for prefix, lang in (("", "uk"), ("en/", "en")):

@@ -248,27 +248,21 @@ class November22Acceptance(unittest.TestCase):
                     for forbidden in ('Manuel de Falla', 'Falla', 'Spanish'):
                         self.assertNotIn(forbidden, about_text)
 
-    def test_home_promotes_november_29_and_listing_archives_november_22(self):
+    def test_listing_archives_november_29_and_november_22(self):
         for prefix in ('', 'en/'):
             with self.subTest(prefix=prefix or 'uk'):
                 home = Document(ROOT / prefix / 'index.html').root
-                aside = next(home.find('aside'))
-                self.assertIn('29.11', aside.text())
-                self.assertIn('14:00', aside.text())
-                self.assertIn('Towards the Stars' if prefix else 'Зіркам назустріч', aside.text())
-                self.assertIn('/' + prefix + NEXT, links(aside))
-                self.assertIn('https://eventmate.app/events/share/koncert-zirkam-nazustric?locale=' + ('en' if prefix else 'uk'), links(aside))
-                self.assertNotIn('/' + prefix + SLUG, links(aside))
+                self.assertEqual(list(home.find('aside')), [])
 
                 listing = Document(ROOT / prefix / 'concerts.html').root
-                upcoming, = listing.find('article', 'upc')
-                self.assertIn('/' + prefix + NEXT, links(upcoming))
-                self.assertNotIn('/' + prefix + SLUG, links(upcoming))
+                self.assertEqual(list(listing.find('article', 'upc')), [])
 
                 archive = section(listing, 'archive')
-                first = next(archive.find(cls='arow'))
-                self.assertIn('22.11', first.text())
-                self.assertIn('/' + prefix + SLUG, links(first))
+                rows = list(archive.find(cls='arow'))
+                self.assertIn('29.11', rows[0].text())
+                self.assertIn('/' + prefix + NEXT, links(rows[0]))
+                self.assertIn('22.11', rows[1].text())
+                self.assertIn('/' + prefix + SLUG, links(rows[1]))
                 for previous in ('vivre-aimer-rever', 'on-the-wings-of-love', 'on-the-wings-of-love-24102026'):
                     self.assertIn('/' + prefix + 'concerts/' + previous + '.html', links(archive))
 

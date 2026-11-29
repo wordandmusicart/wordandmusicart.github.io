@@ -25,12 +25,7 @@ class OfferOpeningDate(unittest.TestCase):
                 path = ROOT / prefix / name
                 with self.subTest(page=str(path.relative_to(ROOT))):
                     found = events(path.read_text())
-                    if name == 'concert.html':
-                        self.assertEqual(len(found), 1)
-                        self.assertIn('offers', found[0])
-                        self.assertNotIn('validFrom', found[0]['offers'], 'No opening date has been supplied')
-                    else:
-                        self.assertEqual(found, [], "Archived concert has no current ticket offer")
+                    self.assertEqual(found, [], "Archived concert has no current ticket offer")
 
     def source(self, lang, opening_date=None):
         date = 'Дата' if lang == 'uk' else 'Date'

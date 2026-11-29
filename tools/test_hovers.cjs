@@ -12,7 +12,6 @@ const CASES = [
   ['/', '.about a', 'text'],
   ['/', '.venue-link', 'logo'],
   ['/', '.card .pic', 'photo'],
-  ['/', '.next-banner', 'photo'],
   ['/concerts.html', 'button.chip:not([aria-pressed="true"])', 'outline'],
   ['/artists.html', '.artist-concerts summary', 'text'],
   ['/photo.html', '.pt', 'photo'],
