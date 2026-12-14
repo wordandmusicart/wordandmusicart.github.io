@@ -24,8 +24,8 @@ KNOWN_ARCHIVE_RANGES = {
     "on-the-wings-of-love": "18:00–19:30",
 }
 UNKNOWN_ARCHIVE_STARTS = {"amore-eterno", "christmas-kaleidoscope", "heartstrings"}
-# Owner announcement 14.12.2026: 27.12.2026, start 15:00 only (no end, no price,
-# no ticket link yet). concert.html is its alias.
+# Owner announcement 14.12.2026: 27.12.2026, start 15:00 only (no end); price 300 ₴ added 15.12.2026
+# but no ticket link yet. concert.html is its alias.
 CURRENT_CONCERT = "new-year-fantasy-27122026"
 CURRENT_START = "2026-12-27T15:00:00+02:00"
 ANNOUNCED_CONCERTS = {
@@ -76,11 +76,12 @@ class EventSchemaTest(unittest.TestCase):
                     self.assertEqual(len(found), 1, "The announced concert has one MusicEvent")
                     self.assertEqual(found[0].get("startDate"), CURRENT_START)
                     self.assertNotIn("endDate", found[0], "No end time was supplied")
-                    self.assertNotIn("offers", found[0], "No ticket link or price was supplied")
+                    self.assertNotIn("offers", found[0], "No ticket link was supplied yet")
                     hero = re.search(r'<section class="c-hero.*?</section>', page, re.S).group(0)
                     self.assertEqual(fact(hero, LABELS[lang][1]), '27.12.2026')
                     self.assertEqual(fact(hero, LABELS[lang][0]), '15:00')
-                    self.assertIsNone(fact(hero, 'Ціна' if lang == 'uk' else 'Price'))
+                    # Owner 15.12.2026: price 300 ₴; still no ticket link, hence no offers.
+                    self.assertEqual(fact(hero, 'Ціна' if lang == 'uk' else 'Price'), '300 ₴')
 
     def test_november_29_is_archived_without_offer_and_keeps_time_range(self):
         for prefix, lang in (("", "uk"), ("en/", "en")):

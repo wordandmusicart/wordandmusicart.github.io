@@ -1,11 +1,11 @@
 """Independent acceptance for the owner-announced 27 December concert.
 
 «Новорічна Фантазія» / "New Year Fantasy", 27.12.2026, 15:00 (start only, no
-end time), Tauvers Gallery International, Kyiv, 6 Olhynska St. No price, no
-poster, no programme and no Eventmate sale yet: status «Скоро у продажу» /
+end time), Tauvers Gallery International, Kyiv, 6 Olhynska St, price 300 ₴
+(owner, 15.12.2026). No poster, no programme and no Eventmate sale yet: status «Скоро у продажу» /
 "Tickets coming soon", grey placeholders for the poster and for performers
-without a photo. Five main performers, then the spoken-word host (Геннадій
-Таранюк) in a separate group. While no sale is open, the header «Квитки»/«Tickets» opens
+without a photo. All six performers in one featured group (owner, 15.12.2026):
+the five musicians, then Геннадій Таранюк (spoken word). While no sale is open, the header «Квитки»/«Tickets» opens
 the word&music Eventmate profile (owner, 14.12.2026).
 
 Run: python3 -m tools.test_december_27_concert
@@ -40,9 +40,10 @@ PERFORMERS = {
     'en': [('Lidiia Hlinska', 'Soprano'), ('Mariia Popovych', 'Mezzo-soprano'), ('Yu Haonan', 'Tenor'),
            ('Karina Mikaelian', 'Piano'), ('Olena Molchanova', 'Flute')],
 }
-WITHOUT_PHOTO = 2  # the last two main performers have no supplied portrait
-# Owner addition: the spoken-word host, with photo, in his own group after the main five.
-HOST = {'uk': ('Геннадій Таранюк', 'Художнє слово'), 'en': ('Hennadii Taraniuk', 'Spoken word')}
+PERFORMERS['uk'].append(('Геннадій Таранюк', 'Художнє слово'))
+PERFORMERS['en'].append(('Hennadii Taraniuk', 'Spoken word'))
+WITHOUT_PHOTO = {'Каріна Мікаелян', 'Олена Молчанова', 'Karina Mikaelian', 'Olena Molchanova'}
+PRICE = '300 ₴'  # owner, 15.12.2026; no ticket link yet, so no structured offer
 HOME_LINE = {
     'uk': 'Неділя, 15:00 · Tauvers Gallery International, вул. Ольгинська, 6',
     'en': 'Sunday, 15:00 · Tauvers Gallery International, 6 Olhynska St',
@@ -70,18 +71,19 @@ class December27Acceptance(unittest.TestCase):
                     self.assertEqual(next(doc.find('html')).attrs.get('lang'), lang)
                     self.assertEqual([normalized(n) for n in doc.find('h1')], [TITLE[lang]])
                     pairs = facts(doc)
-                    labels = ('Дата', 'Час') if lang == 'uk' else ('Date', 'Time')
-                    self.assertEqual(pairs[:2], [(labels[0], '27.12.2026'), (labels[1], '15:00')])
+                    labels = ('Дата', 'Час', 'Ціна') if lang == 'uk' else ('Date', 'Time', 'Price')
+                    self.assertEqual(pairs[:3], [(labels[0], '27.12.2026'), (labels[1], '15:00'), (labels[2], PRICE)])
                     found = [label for label, _ in pairs]
-                    for forbidden in ('Ціна', 'Price', 'Початок', 'Завершення', 'Start', 'End'):
-                        self.assertNotIn(forbidden, found, 'No price or separate endpoints were supplied')
+                    for forbidden in ('Початок', 'Завершення', 'Start', 'End'):
+                        self.assertNotIn(forbidden, found, 'No separate endpoints were supplied')
                     hero = next(doc.find('section', 'c-hero'))
+                    block = next(hero.find('dl', 'facts'))
+                    self.assertIn('facts-ticketed', classes(block), 'Date · Time · Price summary row')
+                    self.assertEqual([normalized(n) for n in block.find(cls='price-range')], [PRICE])
                     hero_text = normalized(hero)
                     self.assertIn(VENUE, hero_text)
                     self.assertIn(STREET[lang], hero_text)
                     self.assertNotRegex(hero_text, r'15:00\s*[–—-]\s*\d{2}:\d{2}', 'No invented end time')
-                    self.assertNotIn('₴', hero_text)
-                    self.assertNotIn('UAH', hero_text)
 
     def test_status_poster_placeholder_and_no_sale_actions(self):
         for prefix, lang in LANGS:
@@ -121,27 +123,20 @@ class December27Acceptance(unittest.TestCase):
                     artists = section(doc, 'artists')
                     groups = list(artists.find(cls='people'))
                     self.assertEqual([[c for c in classes(g) if c != 'people'] for g in groups],
-                                     [['people-featured'], ['people-host']],
-                                     'Five main performers, then the host group; no students')
+                                     [['people-featured']], 'All six performers in one featured group')
                     tiles = [child for child in groups[0].children if hasattr(child, 'tag')]
                     found = [(normalized(next(t.find('h3'))), normalized(next(t.find('p')))) for t in tiles]
                     self.assertEqual(found, PERFORMERS[lang])
-                    host_tiles = [child for child in groups[1].children if hasattr(child, 'tag')]
-                    self.assertEqual([(normalized(next(t.find('h3'))), normalized(next(t.find('p')))) for t in host_tiles],
-                                     [HOST[lang]])
-                    host_images = list(host_tiles[0].find('img'))
-                    self.assertEqual(len(host_images), 1, 'The host has a supplied portrait')
-                    self.assertEqual(host_images[0].attrs.get('alt'), HOST[lang][0])
-                    self.assertTrue((ROOT / urlsplit(host_images[0].attrs['src']).path.lstrip('/')).is_file())
-                    self.assertEqual(list(host_tiles[0].find(cls='performer-placeholder')), [])
-                    for tile, (person, _) in zip(tiles[:-WITHOUT_PHOTO], PERFORMERS[lang]):
+                    for tile, (person, _) in zip(tiles, PERFORMERS[lang]):
                         images = list(tile.find('img'))
-                        self.assertEqual(len(images), 1, f'{person}: portrait')
-                        self.assertEqual(images[0].attrs.get('alt'), person)
-                        self.assertTrue((ROOT / urlsplit(images[0].attrs['src']).path.lstrip('/')).is_file())
-                    for tile, (person, _) in zip(tiles[-WITHOUT_PHOTO:], PERFORMERS[lang][-WITHOUT_PHOTO:]):
-                        self.assertEqual(list(tile.find('img')), [], f'{person}: no photo was supplied')
-                        self.assertEqual(len(list(tile.find(cls='performer-placeholder'))), 1)
+                        if person in WITHOUT_PHOTO:
+                            self.assertEqual(images, [], f'{person}: no photo was supplied')
+                            self.assertEqual(len(list(tile.find(cls='performer-placeholder'))), 1)
+                        else:
+                            self.assertEqual(len(images), 1, f'{person}: portrait')
+                            self.assertEqual(images[0].attrs.get('alt'), person)
+                            self.assertTrue((ROOT / urlsplit(images[0].attrs['src']).path.lstrip('/')).is_file())
+                            self.assertEqual(list(tile.find(cls='performer-placeholder')), [])
 
     def test_music_event_start_only_without_offer(self):
         for prefix, lang in LANGS:
@@ -153,11 +148,11 @@ class December27Acceptance(unittest.TestCase):
                     self.assertEqual(event.get('name'), TITLE[lang])
                     self.assertEqual(event.get('startDate'), START)
                     self.assertNotIn('endDate', event)
-                    self.assertNotIn('offers', event)
+                    self.assertNotIn('offers', event, 'Price is shown, but no ticket link exists yet')
                     self.assertEqual(event.get('url'), ORIGIN + '/' + prefix + SLUG)
                     self.assertEqual(event['location'].get('name'), VENUE)
                     self.assertEqual([p.get('name') for p in event.get('performer', [])],
-                                     [person for person, _ in PERFORMERS[lang]] + [HOST[lang][0]])
+                                     [person for person, _ in PERFORMERS[lang]])
 
     def test_metadata_alias_and_language_twins(self):
         for prefix, lang in LANGS:

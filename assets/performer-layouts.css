@@ -15,3 +15,6 @@
  .people.people-wings-secondary>div:first-child{grid-column:1 / span 2}
  .people.people-wings-secondary>div:last-child{grid-column:3 / span 2}
 }
+
+/* Flex grid (15.12.2026): three per row in the narrow centred groups, two when a wings group has two. */
+@media(min-width:901px){.people.people-students.stars-supporting>div,.people.people-wings>div{flex-basis:calc((100% - 48px)/3)}.people.people-wings:has(> div:nth-child(2):last-child)>div{flex-basis:calc((100% - 24px)/2)}}

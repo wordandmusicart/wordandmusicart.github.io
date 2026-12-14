@@ -140,7 +140,8 @@ def sync(path):
     grouped = {'featured': [], 'supporting': [], 'host': []}
     programme_cards = cards(match[0])
     # Owner places Taraniuk fourth in the first row on Autumn Rendezvous.
-    separate_host = path.stem != 'autumn-rendezvous' and (
+    # Six performers on New Year Fantasy sit in one even grid (owner, 15.12.2026).
+    separate_host = path.stem not in {'autumn-rendezvous', 'new-year-fantasy-27122026'} and (
         len(programme_cards) > 4 or path.stem in SUPPORTING)
     for card in programme_cards:
         heading = re.search(r'<h3\b[^>]*>(.*?)</h3>', card, re.S)
