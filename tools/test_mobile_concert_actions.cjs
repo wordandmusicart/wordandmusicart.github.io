@@ -17,7 +17,7 @@ const VIVRE = 'concerts/vivre-aimer-rever.html';
 const TICKET = 'https://eventmate.app/events/share/na-krilah-kohanna-koncert-vokalnoi-muziki';
 const WINGS24 = 'concerts/on-the-wings-of-love-24102026.html';
 const TICKET24 = TICKET + '-v-budinku-vcenih';
-// Announced 14.12.2026; concert.html is its alias. No sale, poster or programme yet.
+// Announced 14.12.2026; concert.html is its alias. Poster supplied; no sale or programme yet.
 const CURRENT = 'concerts/new-year-fantasy-27122026.html';
 const programmeRoutes = ['/concert.html', '/en/concert.html', ...['concerts', 'en/concerts'].flatMap(directory =>
   fs.readdirSync(path.join(ROOT, directory)).filter(file => file.endsWith('.html')).map(file => '/' + directory + '/' + file))];
@@ -73,16 +73,18 @@ async function scroll(page, fraction) {
     }
     for (const prefix of ['', 'en/']) for (const route of ['concert.html', CURRENT]) {
       for (const width of [320, 390, 900, 1440]) {
-        await test(`${prefix + route} announced concert without sale shows placeholder poster and no sale actions at ${width}px`, width, async page => {
+        await test(`${prefix + route} announced concert without sale shows supplied 4:5 poster and no sale actions at ${width}px`, width, async page => {
           await open(page, '/' + prefix + route);
           assert.equal(await page.locator('.sticky-buy').count(), 0);
           assert.equal(await page.locator('.subnav .r').count(), 0);
           assert.equal(await page.locator('main a[href*="eventmate.app"]').count(), 0);
           assert.equal(await page.locator('.status').count(), 1);
           assert.equal(await page.locator('.crumbs .status.status-pending').count(), 1);
-          assert.equal(await page.locator('.c-hero img').count(), 0, 'No poster was supplied');
-          const placeholder = await page.locator('.c-hero .poster.poster-placeholder').boundingBox();
-          assert.ok(placeholder && placeholder.width > 0 && placeholder.height > 0, 'Grey poster placeholder is visible');
+          assert.equal(await page.locator('.c-hero .poster.poster-placeholder').count(), 0);
+          assert.equal(await page.locator('.c-hero .poster img').count(), 1);
+          const poster = await page.locator('.c-hero .poster img').boundingBox();
+          assert.ok(poster && poster.width > 0 && poster.height > 0, 'Supplied December poster must be visible');
+          assert.ok(Math.abs(poster.width / poster.height - 4 / 5) < 0.01, 'Full poster retains 4:5 geometry');
           assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'No horizontal scrolling');
           assert.equal(await page.locator('#program').count(), 0, 'Empty programme block is not shown');
           for (const identity of ['about', 'artists', 'venue']) {

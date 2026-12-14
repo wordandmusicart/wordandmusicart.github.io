@@ -69,9 +69,14 @@ class OctoberRolloverAcceptance(unittest.TestCase):
                 self.assertFalse([n for n in doc.find('section') if n.attrs.get('id') == 'program'],
                                  'No programme was supplied: the empty block is not shown')
                 hero = next(doc.find('section', 'c-hero'))
-                # No poster was supplied yet: a neutral grey placeholder, no image.
-                self.assertEqual(len(list(hero.find(cls='poster-placeholder'))), 1)
-                self.assertEqual(list(hero.find('img')), [])
+                self.assertEqual(list(hero.find(cls='poster-placeholder')), [])
+                imgs = list(hero.find('img'))
+                self.assertEqual(len(imgs), 1)
+                self.assertIn('new-year-fantasy-27122026-poster-night', imgs[0].attrs.get('src', ''))
+                sources = list(hero.find('source'))
+                self.assertEqual(len(sources), 1)
+                self.assertEqual(sources[0].attrs.get('media'), '(prefers-color-scheme: dark)')
+                self.assertIn('new-year-fantasy-27122026-poster-light', sources[0].attrs.get('srcset', ''))
 
     def test_vivre_archive_preserves_approved_content_without_ticket_or_sales_markup(self):
         baseline = json.loads((ROOT / "tools/fixtures/october_rollover_content.json").read_text())

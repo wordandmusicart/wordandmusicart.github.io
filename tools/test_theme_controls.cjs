@@ -58,17 +58,10 @@ async function rendered(page, mode, {picture = true} = {}) {
     assert.ok(result.lightLogos.length && result.darkLogos.length, 'Both logo variants must exist');
     assert.ok(result.lightLogos.every(shown => shown === (mode === 'light')), 'Light-mode logos must follow chosen theme');
     assert.ok(result.darkLogos.every(shown => shown === (mode === 'dark')), 'Dark-mode logos must follow chosen theme');
-    if (picture && !result.banner) {
-      // The announced concert has no artwork yet: a labelled grey placeholder.
-      assert.ok(result.placeholder, 'Home feature without artwork must show the placeholder');
-      assert.ok(result.placeholderLabel, 'Placeholder banner needs an accessible label');
-    }
-    if (picture && result.banner) {
-      assert.ok(!result.placeholder, 'Owner supplied actual November artwork');
-      assert.match(result.banner || '', mode === 'dark'
-        ? /towards-the-stars-29112026-banner-light[-.]/
-        : /towards-the-stars-29112026-banner-night[-.]/);
-      assert.ok(result.bannerLoaded, 'The November banner must load in the chosen theme');
+    if (picture) {
+      assert.ok(!result.placeholder, 'Owner supplied December home banner artwork');
+      assert.match(result.banner || '', /new-year-fantasy-27122026-banner-night[-.]/);
+      assert.ok(result.bannerLoaded, 'The December night banner must load in both light and dark themes');
     }
   }, `Rendering must resolve to ${mode}`);
 }
@@ -123,14 +116,16 @@ async function context(browser, colorScheme = 'light') {
       const ctx = await context(browser);
       try {
         const page = await ctx.newPage();
-        await page.goto(BASE + '/');
-        await selected(page, 'auto');
-        assert.equal(await page.evaluate(() => localStorage.getItem('wm-theme')), null);
-        await rendered(page, 'light');
-        await page.emulateMedia({colorScheme: 'dark'});
-        await rendered(page, 'dark');
-        await page.emulateMedia({colorScheme: 'light'});
-        await rendered(page, 'light');
+        for (const home of ['/', '/en/index.html']) {
+          await page.goto(BASE + home);
+          await selected(page, 'auto');
+          assert.equal(await page.evaluate(() => localStorage.getItem('wm-theme')), null);
+          await rendered(page, 'light');
+          await page.emulateMedia({colorScheme: 'dark'});
+          await rendered(page, 'dark');
+          await page.emulateMedia({colorScheme: 'light'});
+          await rendered(page, 'light');
+        }
       } finally { await ctx.close(); }
     });
     for (const mode of ['dark', 'light']) {
@@ -163,7 +158,17 @@ async function context(browser, colorScheme = 'light') {
       });
     }
     await test('Current programme poster follows Auto and manual themes in both languages', async () => {
-      for (const route of ['/concerts/towards-the-stars-29112026.html', '/en/concerts/vivre-aimer-rever-22112026.html', '/concerts/on-the-wings-of-love-24102026.html', '/en/concerts/on-the-wings-of-love-24102026.html']) {
+      const posterRoutes = [
+        '/concert.html',
+        '/en/concert.html',
+        '/concerts/new-year-fantasy-27122026.html',
+        '/en/concerts/new-year-fantasy-27122026.html',
+        '/concerts/towards-the-stars-29112026.html',
+        '/en/concerts/vivre-aimer-rever-22112026.html',
+        '/concerts/on-the-wings-of-love-24102026.html',
+        '/en/concerts/on-the-wings-of-love-24102026.html',
+      ];
+      for (const route of posterRoutes) {
         for (const system of ['light', 'dark']) {
           const ctx = await context(browser, system);
           try {
@@ -172,12 +177,18 @@ async function context(browser, colorScheme = 'light') {
             async function poster(mode) {
               await rendered(page, mode, {picture: false});
               await eventually(async () => {
-                const image = await page.locator('.c-hero .poster img').evaluate(node => ({
-                  source: node.currentSrc, loaded: node.complete && node.naturalWidth > 0,
-                }));
+                const image = await page.evaluate(() => {
+                  const node = document.querySelector('.c-hero .poster img');
+                  return node ? {source: node.currentSrc, loaded: node.complete && node.naturalWidth > 0} : null;
+                });
+                assert.ok(image, `${route}: hero poster img must exist`);
                 const family = route.includes('on-the-wings-of-love')
                   ? 'on-the-wings-of-love-24102026'
-                  : route.includes('vivre-aimer-rever-22112026') ? 'vivre-aimer-rever-22112026' : 'towards-the-stars-29112026';
+                  : route.includes('vivre-aimer-rever-22112026')
+                    ? 'vivre-aimer-rever-22112026'
+                    : route.includes('towards-the-stars-29112026')
+                      ? 'towards-the-stars-29112026'
+                      : 'new-year-fantasy-27122026';
                 assert.match(image.source, new RegExp(family + '-poster-' + (mode === 'dark' ? 'light' : 'night') + '[-.]'));
                 assert.ok(image.loaded, `${route}: the selected poster must load`);
               }, `${route}: poster must resolve to ${mode}`);
