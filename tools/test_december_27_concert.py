@@ -2,14 +2,16 @@
 
 «Новорічна Фантазія» / "New Year Fantasy", 27.12.2026, 15:00 (start only, no
 end time), Tauvers Gallery International, Kyiv, 6 Olhynska St, price 300 ₴
-(owner, 15.12.2026). No poster, no programme and no Eventmate sale yet: status «Скоро у продажу» /
-"Tickets coming soon", grey placeholders for the poster and for performers
-without a photo. All six performers in one featured group (owner, 15.12.2026):
-the five musicians, then Геннадій Таранюк (spoken word). While no sale is open, the header «Квитки»/«Tickets» opens
-the word&music Eventmate profile (owner, 14.12.2026).
+(owner, 15.12.2026). Poster (4:5 night + light) and 16:9 night banner artwork
+are supplied; no programme and no Eventmate sale yet: status «Скоро у продажу» /
+"Tickets coming soon", grey placeholders only for performers without a photo.
+All six performers in one featured group (owner, 15.12.2026): the five
+musicians, then Геннадій Таранюк (spoken word). While no sale is open, the
+header «Квитки»/«Tickets» opens the word&music Eventmate profile (owner, 14.12.2026).
 
 Run: python3 -m tools.test_december_27_concert
 """
+import re
 import unittest
 from urllib.parse import urlsplit
 
@@ -50,6 +52,12 @@ HOME_LINE = {
 }
 PERFORMERS_LABEL = {'uk': 'Виконавці', 'en': 'Performers'}
 LISTING_TIME = {'uk': 'Нд · 15:00', 'en': 'Sun · 15:00'}
+POSTER_NIGHT = '/assets/img/new-year-fantasy-27122026-poster-night.jpg'
+POSTER_LIGHT = '/assets/img/new-year-fantasy-27122026-poster-light.jpg'
+BANNER_NIGHT = '/assets/img/new-year-fantasy-27122026-banner-night.jpg'
+POSTER_OG_RE = re.compile(
+    r'^https://wordandmusic\.art/assets/img/new-year-fantasy-27122026-poster-night\.jpg(?:\?v=[\w.-]+)?$'
+)
 
 
 def classes(node):
@@ -85,7 +93,7 @@ class December27Acceptance(unittest.TestCase):
                     self.assertIn(STREET[lang], hero_text)
                     self.assertNotRegex(hero_text, r'15:00\s*[–—-]\s*\d{2}:\d{2}', 'No invented end time')
 
-    def test_status_poster_placeholder_and_no_sale_actions(self):
+    def test_status_poster_artwork_and_no_sale_actions(self):
         for prefix, lang in LANGS:
             for name, doc in self.pages(prefix).items():
                 with self.subTest(page=prefix + name):
@@ -96,11 +104,27 @@ class December27Acceptance(unittest.TestCase):
                     self.assertEqual(normalized(statuses[0]), STATUS[lang])
                     self.assertEqual(len(list(doc.find(cls='status'))), 1)
                     hero = next(doc.find('section', 'c-hero'))
-                    posters = list(hero.find(cls='poster'))
+                    self.assertEqual(list(hero.find(cls='poster-placeholder')), [])
+                    figures = list(hero.find('figure', 'pfig'))
+                    self.assertEqual(len(figures), 1)
+                    posters = list(figures[0].find('div', 'poster'))
                     self.assertEqual(len(posters), 1)
-                    self.assertIn('poster-placeholder', classes(posters[0]))
-                    self.assertEqual(list(hero.find('img')) + list(hero.find('picture')), [],
-                                     'No poster was supplied: a neutral grey placeholder only')
+                    self.assertNotIn('poster-placeholder', classes(posters[0]))
+                    pictures = list(posters[0].find('picture'))
+                    self.assertEqual(len(pictures), 1)
+                    sources = list(pictures[0].find('source'))
+                    self.assertEqual(len(sources), 1)
+                    self.assertEqual(sources[0].attrs.get('media'), '(prefers-color-scheme: dark)')
+                    self.assertIn('new-year-fantasy-27122026-poster-light', sources[0].attrs.get('srcset', ''))
+                    imgs = list(pictures[0].find('img'))
+                    self.assertEqual(len(imgs), 1)
+                    img = imgs[0]
+                    self.assertEqual(urlsplit(img.attrs.get('src', '')).path, POSTER_NIGHT)
+                    self.assertIn('new-year-fantasy-27122026-poster-night', img.attrs.get('srcset', ''))
+                    self.assertEqual((img.attrs.get('width'), img.attrs.get('height')), ('1080', '1350'))
+                    self.assertTrue(img.attrs.get('alt', '').strip())
+                    self.assertTrue((ROOT / POSTER_NIGHT.lstrip('/')).is_file())
+                    self.assertTrue((ROOT / POSTER_LIGHT.lstrip('/')).is_file())
                     self.assertEqual(list(doc.find(cls='sticky-buy')), [])
                     for subnav in doc.find(cls='subnav'):
                         self.assertEqual(list(subnav.find(cls='r')), [])
@@ -150,6 +174,11 @@ class December27Acceptance(unittest.TestCase):
                     self.assertNotIn('endDate', event)
                     self.assertNotIn('offers', event, 'Price is shown, but no ticket link exists yet')
                     self.assertEqual(event.get('url'), ORIGIN + '/' + prefix + SLUG)
+                    raw_image = event.get('image')
+                    image_urls = [raw_image] if isinstance(raw_image, str) else list(raw_image or [])
+                    self.assertEqual(len(image_urls), 1)
+                    self.assertNotIn('og-image.jpg', image_urls[0])
+                    self.assertRegex(image_urls[0], POSTER_OG_RE)
                     self.assertEqual(event['location'].get('name'), VENUE)
                     self.assertEqual([p.get('name') for p in event.get('performer', [])],
                                      [person for person, _ in PERFORMERS[lang]])
@@ -166,6 +195,8 @@ class December27Acceptance(unittest.TestCase):
                     self.assertEqual(alternates.get('en'), ORIGIN + '/en/' + SLUG)
                     meta = {n.attrs.get('name', n.attrs.get('property')): n.attrs.get('content', '') for n in doc.find('meta')}
                     self.assertEqual(meta.get('og:url'), canonical[0])
+                    self.assertNotIn('og-image.jpg', meta.get('og:image', ''))
+                    self.assertRegex(meta.get('og:image', ''), POSTER_OG_RE)
                     self.assertTrue(meta.get('description'))
                     self.assertEqual(meta.get('og:description'), meta['description'])
                     self.assertNotRegex(meta['description'], r'15:00\s*[–—-]')
@@ -197,9 +228,22 @@ class December27Acceptance(unittest.TestCase):
                 self.assertIn('Найближчий концерт' if lang == 'uk' else 'Next concert', normalized(aside))
                 banners = list(aside.find('a', cls='next-banner'))
                 self.assertEqual(len(banners), 1)
-                self.assertIn('poster-placeholder', classes(banners[0]))
+                self.assertNotIn('poster-placeholder', classes(banners[0]))
+                self.assertEqual(list(aside.find(cls='poster-placeholder')), [])
                 self.assertEqual(banners[0].attrs.get('href'), '/' + prefix + SLUG)
-                self.assertEqual(list(aside.find('img')) + list(aside.find('picture')), [])
+                for source in banners[0].find('source'):
+                    self.assertNotIn('banner-light', source.attrs.get('srcset', ''))
+                    self.assertIn('new-year-fantasy-27122026-banner-night', source.attrs.get('srcset', ''))
+                banner_imgs = list(banners[0].find('img'))
+                self.assertEqual(len(banner_imgs), 1)
+                banner_img = banner_imgs[0]
+                self.assertEqual(urlsplit(banner_img.attrs.get('src', '')).path, BANNER_NIGHT)
+                if 'srcset' in banner_img.attrs:
+                    self.assertIn('new-year-fantasy-27122026-banner-night', banner_img.attrs['srcset'])
+                    self.assertNotIn('banner-light', banner_img.attrs['srcset'])
+                self.assertEqual((banner_img.attrs.get('width'), banner_img.attrs.get('height')), ('1920', '1080'))
+                self.assertTrue(banner_img.attrs.get('alt', '').strip())
+                self.assertTrue((ROOT / BANNER_NIGHT.lstrip('/')).is_file())
                 self.assertEqual([normalized(n) for n in aside.find(cls='d')], ['27.12'])
                 titles = list(aside.find('a', cls='t'))
                 self.assertEqual([(a.attrs.get('href'), normalized(a)) for a in titles], [('/' + prefix + SLUG, TITLE[lang])])
@@ -226,8 +270,23 @@ class December27Acceptance(unittest.TestCase):
                 self.assertNotRegex(card_text, r'15:00\s*[–—-]')
                 pictures = list(card.find(cls='pic'))
                 self.assertEqual(len(pictures), 1)
-                self.assertIn('poster-placeholder', classes(pictures[0]))
-                self.assertEqual(list(card.find('img')), [])
+                self.assertIn('poster', classes(pictures[0]))
+                self.assertNotIn('poster-placeholder', classes(pictures[0]))
+                self.assertEqual(list(card.find(cls='poster-placeholder')), [])
+                pic_tags = list(pictures[0].find('picture'))
+                self.assertEqual(len(pic_tags), 1)
+                sources = list(pic_tags[0].find('source'))
+                self.assertEqual(len(sources), 1)
+                self.assertEqual(sources[0].attrs.get('media'), '(prefers-color-scheme: dark)')
+                self.assertIn('new-year-fantasy-27122026-poster-light', sources[0].attrs.get('srcset', ''))
+                card_imgs = list(pic_tags[0].find('img'))
+                self.assertEqual(len(card_imgs), 1)
+                card_img = card_imgs[0]
+                self.assertEqual(urlsplit(card_img.attrs.get('src', '')).path, POSTER_NIGHT)
+                if 'srcset' in card_img.attrs:
+                    self.assertIn('new-year-fantasy-27122026-poster-night', card_img.attrs['srcset'])
+                self.assertEqual((card_img.attrs.get('width'), card_img.attrs.get('height')), ('1080', '1350'))
+                self.assertTrue(card_img.attrs.get('alt', '').strip())
                 statuses = list(card.find(cls='status'))
                 self.assertEqual(len(statuses), 1)
                 self.assertIn('status-pending', classes(statuses[0]))
