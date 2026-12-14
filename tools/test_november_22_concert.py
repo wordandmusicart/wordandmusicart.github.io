@@ -23,6 +23,7 @@ else:
 
 SLUG = 'concerts/vivre-aimer-rever-22112026.html'
 NEXT = 'concerts/towards-the-stars-29112026.html'
+CURRENT = 'concerts/new-year-fantasy-27122026.html'  # announced 14.12.2026
 
 UK_ABOUT_PARAGRAPHS = [
     (
@@ -252,10 +253,13 @@ class November22Acceptance(unittest.TestCase):
         for prefix in ('', 'en/'):
             with self.subTest(prefix=prefix or 'uk'):
                 home = Document(ROOT / prefix / 'index.html').root
-                self.assertEqual(list(home.find('aside')), [])
+                for aside in home.find('aside'):
+                    self.assertEqual([h for h in links(aside) if SLUG in h or NEXT in h], [])
 
                 listing = Document(ROOT / prefix / 'concerts.html').root
-                self.assertEqual(list(listing.find('article', 'upc')), [])
+                upcoming = list(listing.find('article', 'upc'))
+                self.assertEqual(len(upcoming), 1, 'Only the announced concert is upcoming')
+                self.assertIn('/' + prefix + CURRENT, links(upcoming[0]))
 
                 archive = section(listing, 'archive')
                 rows = list(archive.find(cls='arow'))

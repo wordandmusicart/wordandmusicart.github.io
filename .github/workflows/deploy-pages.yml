@@ -53,6 +53,7 @@ jobs:
           python3 -m tools.test_announced_concert
           python3 -m tools.test_october_25_concert
           python3 -m tools.test_november_22_concert
+          python3 -m tools.test_december_27_concert
           python3 tools/sync_programme_portraits.py --check
           python3 tools/build_team.py --check
           python3 tools/tickets.py --check

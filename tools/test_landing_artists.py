@@ -14,7 +14,14 @@ from urllib.parse import urlsplit
 
 ROOT = Path(os.environ.get("SITE_ROOT", Path(__file__).resolve().parents[1]))
 ORIGIN = "https://wordandmusic.art"
-ANNOUNCED_CONCERTS = {"on-the-wings-of-love-24102026.html", "towards-the-stars-29112026.html"}
+CURRENT_CONCERT = "new-year-fantasy-27122026.html"
+ANNOUNCED_CONCERTS = {"on-the-wings-of-love-24102026.html", "towards-the-stars-29112026.html", CURRENT_CONCERT}
+# Owner decision 14.12.2026: while the current concert has no Eventmate sale,
+# the header «Квитки»/«Tickets» opens the word&music Eventmate profile.
+TICKETS_PROFILE = "https://eventmate.app/users/share/wordmusic"
+# Pages that announce the current concert and may show «Скоро у продажу».
+PENDING_STATUS_PAGES = {prefix + name for prefix in ("", "en/")
+                        for name in ("concert.html", "concerts.html", "concerts/" + CURRENT_CONCERT)}
 CONCERT_ALIASES = {"on-the-wings-of-love-25102026.html"}
 CONCERT_ONLY_ARTISTS = {"miao-xinyue", "den-yatsziuen", "anna-bielanova", "taras-kapran", "nykyta-naumov"}
 DIRECTORY_GROUPS = (("vocal", "voices"), ("music", "musicians"), ("author", "author"))
@@ -304,7 +311,9 @@ class LandingArtistsAcceptance(unittest.TestCase):
                 doc = Document(ROOT / prefix / "index.html").root
                 scenes = {n.attrs.get("id"): n for n in doc.find(cls="home-scene")}
                 self.assertIn("intro", scenes)
-                self.assertEqual(list(scenes["intro"].find("aside")), [])
+                asides = list(scenes["intro"].find("aside"))
+                self.assertEqual(len(asides), 1, "The intro announces the current concert")
+                self.assertIn(f"/{prefix}concerts/{CURRENT_CONCERT}", links(asides[0]))
                 self.assertIn("media", scenes)
                 self.assertIn(f"/{prefix}photo.html", links(scenes["media"]))
                 self.assertIn(f"/{prefix}video.html", links(scenes["media"]))
@@ -314,14 +323,22 @@ class LandingArtistsAcceptance(unittest.TestCase):
             rel = path.relative_to(ROOT).as_posix()
             with self.subTest(page=rel):
                 doc = Document(path).root
-                self.assertFalse([href for href in links(doc) if urlsplit(href).hostname == "eventmate.app"],
-                                 f"{rel} must not link to active eventmate sales when no concert is upcoming")
+                header_tickets = {id(a) for header in doc.find("header") for a in header.find("a", cls="btn-acc")}
+                stray = [a.attrs.get("href", "") for a in doc.find("a")
+                         if urlsplit(a.attrs.get("href", "")).hostname == "eventmate.app" and id(a) not in header_tickets]
+                self.assertFalse(stray, f"{rel} must not link to Eventmate outside the header ticket buttons")
+                self.assertFalse([href for href in links(doc) if "eventmate.app/events/" in href],
+                                 f"{rel} must not link to an Eventmate sale: none is open yet")
                 sticky = list(doc.find(cls="sticky-buy"))
                 subnav_links = [href for nav in doc.find(cls="subnav") for r in nav.find(cls="r") for href in links(r)]
                 self.assertFalse(sticky, f"{rel} must not have .sticky-buy")
                 self.assertFalse(subnav_links, f"{rel} must not have .subnav .r ticket CTA")
                 for status in doc.find(cls="status"):
-                    self.assertNotIn('status-pending', status.attrs.get('class', '').split())
+                    if rel in PENDING_STATUS_PAGES:
+                        self.assertIn('status-pending', status.attrs.get('class', '').split(),
+                                      "Only the «coming soon» status is allowed before sales open")
+                    else:
+                        self.assertNotIn('status-pending', status.attrs.get('class', '').split())
 
     def test_every_public_header_has_ordered_navigation_and_controls(self):
         self.assertGreater(len(public_pages()), 2)
@@ -344,8 +361,12 @@ class LandingArtistsAcceptance(unittest.TestCase):
                 self.assertEqual([urlsplit(href).fragment for href in (hrefs[4], *hrefs[6:])], ["about", "contacts"])
                 self.assertFalse(any(urlsplit(href).fragment == "repertoire" for href in links(header)))
                 self.assertTrue(list(header.find(cls="lang")), "Language choice must remain in header")
-                ticket_links = [a.attrs["href"] for a in header.find("a", cls="btn-acc")]
-                self.assertEqual(ticket_links, [f"/{prefix}concerts/towards-the-stars-29112026.html"] * 2)
+                tickets = list(header.find("a", cls="btn-acc"))
+                locale = "en" if prefix else "uk"
+                self.assertEqual([a.attrs.get("href") for a in tickets], [f"{TICKETS_PROFILE}?locale={locale}"] * 2)
+                for ticket in tickets:
+                    self.assertEqual(ticket.attrs.get("target"), "_blank")
+                    self.assertEqual(ticket.attrs.get("rel"), "noopener")
                 route = path.relative_to(ROOT).as_posix()
                 leaf = path.name
                 expected = leaf.removesuffix(".html") if leaf in {"artists.html", "concerts.html", "photo.html", "video.html", "team.html"} else None

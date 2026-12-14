@@ -24,9 +24,14 @@ KNOWN_ARCHIVE_RANGES = {
     "on-the-wings-of-love": "18:00–19:30",
 }
 UNKNOWN_ARCHIVE_STARTS = {"amore-eterno", "christmas-kaleidoscope", "heartstrings"}
+# Owner announcement 14.12.2026: 27.12.2026, start 15:00 only (no end, no price,
+# no ticket link yet). concert.html is its alias.
+CURRENT_CONCERT = "new-year-fantasy-27122026"
+CURRENT_START = "2026-12-27T15:00:00+02:00"
 ANNOUNCED_CONCERTS = {
     "on-the-wings-of-love-24102026",
     "towards-the-stars-29112026",
+    CURRENT_CONCERT,
 }
 KNOWN_ARCHIVE_STARTS = {"vivre-aimer-rever-22112026": "14:00"}
 CONCERT_ALIASES = {"on-the-wings-of-love-25102026"}
@@ -62,9 +67,24 @@ def events(page):
 
 
 class EventSchemaTest(unittest.TestCase):
-    def test_current_alias_archives_november_29_without_offer_and_keeps_time_range(self):
+    def test_current_concert_has_start_only_event_without_offer(self):
         for prefix, lang in (("", "uk"), ("en/", "en")):
-            page = (ROOT / prefix / "concert.html").read_text(encoding="utf-8")
+            for name in ("concert.html", f"concerts/{CURRENT_CONCERT}.html"):
+                with self.subTest(page=prefix + name):
+                    page = (ROOT / prefix / name).read_text(encoding="utf-8")
+                    found = events(page)
+                    self.assertEqual(len(found), 1, "The announced concert has one MusicEvent")
+                    self.assertEqual(found[0].get("startDate"), CURRENT_START)
+                    self.assertNotIn("endDate", found[0], "No end time was supplied")
+                    self.assertNotIn("offers", found[0], "No ticket link or price was supplied")
+                    hero = re.search(r'<section class="c-hero.*?</section>', page, re.S).group(0)
+                    self.assertEqual(fact(hero, LABELS[lang][1]), '27.12.2026')
+                    self.assertEqual(fact(hero, LABELS[lang][0]), '15:00')
+                    self.assertIsNone(fact(hero, 'Ціна' if lang == 'uk' else 'Price'))
+
+    def test_november_29_is_archived_without_offer_and_keeps_time_range(self):
+        for prefix, lang in (("", "uk"), ("en/", "en")):
+            page = (ROOT / prefix / "concerts/towards-the-stars-29112026.html").read_text(encoding="utf-8")
             self.assertFalse(events(page), "Archived concert must not advertise a current event or offer")
             hero = re.search(r'<section class="c-hero.*?</section>', page, re.S).group(0)
             self.assertEqual(fact(hero, LABELS[lang][1]), '29.11.2026')

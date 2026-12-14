@@ -58,6 +58,11 @@ async function rendered(page, mode, {picture = true} = {}) {
     assert.ok(result.lightLogos.length && result.darkLogos.length, 'Both logo variants must exist');
     assert.ok(result.lightLogos.every(shown => shown === (mode === 'light')), 'Light-mode logos must follow chosen theme');
     assert.ok(result.darkLogos.every(shown => shown === (mode === 'dark')), 'Dark-mode logos must follow chosen theme');
+    if (picture && !result.banner) {
+      // The announced concert has no artwork yet: a labelled grey placeholder.
+      assert.ok(result.placeholder, 'Home feature without artwork must show the placeholder');
+      assert.ok(result.placeholderLabel, 'Placeholder banner needs an accessible label');
+    }
     if (picture && result.banner) {
       assert.ok(!result.placeholder, 'Owner supplied actual November artwork');
       assert.match(result.banner || '', mode === 'dark'
@@ -158,7 +163,7 @@ async function context(browser, colorScheme = 'light') {
       });
     }
     await test('Current programme poster follows Auto and manual themes in both languages', async () => {
-      for (const route of ['/concert.html', '/en/concerts/vivre-aimer-rever-22112026.html', '/concerts/on-the-wings-of-love-24102026.html', '/en/concerts/on-the-wings-of-love-24102026.html']) {
+      for (const route of ['/concerts/towards-the-stars-29112026.html', '/en/concerts/vivre-aimer-rever-22112026.html', '/concerts/on-the-wings-of-love-24102026.html', '/en/concerts/on-the-wings-of-love-24102026.html']) {
         for (const system of ['light', 'dark']) {
           const ctx = await context(browser, system);
           try {

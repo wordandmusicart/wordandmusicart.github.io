@@ -69,7 +69,9 @@ change pass; if a test encodes an old owner decision, ask.
 
 - Header «Квитки»/«Tickets» and all Eventmate links are not edited by hand:
   `python3 tools/tickets.py` points the header «Квитки»/«Tickets» to the
-  canonical current concert page in each language. Concert purchase actions
+  canonical current concert page in each language. While that page has no
+  Eventmate sale link yet, the button opens the word&music Eventmate profile
+  (`eventmate.app/users/share/wordmusic`, owner decision 14.12.2026). Concert purchase actions
   retain their event-specific URLs.
   UA pages link Eventmate with `?locale=uk`, EN pages with `?locale=en`.
 - Mobile sticky ticket bar (`.sticky-buy`) & desktop `.subnav .r`: every
