@@ -16,11 +16,11 @@ import re
 if __package__:
     from . import images
     from .test_event_end_date import events
-    from .test_landing_artists import Document, ROOT, ORIGIN, links
+    from .test_landing_artists import Document, ROOT, ORIGIN, links, TICKETS_PROFILE, CURRENT_CONCERT
 else:
     import images
     from test_event_end_date import events
-    from test_landing_artists import Document, ROOT, ORIGIN, links
+    from test_landing_artists import Document, ROOT, ORIGIN, links, TICKETS_PROFILE, CURRENT_CONCERT
 
 SLUG = "concerts/on-the-wings-of-love-24102026.html"
 REFERENCE = "concerts/on-the-wings-of-love.html"
@@ -266,14 +266,19 @@ class October24ConcertAcceptance(unittest.TestCase):
                 self.assertEqual(statuses, [])
                 self.assert_fresh_themed_poster(next(doc.find("section", cls="c-hero")))
                 header = next(n for n in doc.find("header") if list(n.find("nav")))
-                self.assertEqual([a.attrs["href"] for a in header.find("a", cls="btn-acc")], [f"/{prefix}concerts/towards-the-stars-29112026.html"] * 2)
+                # Owner 14.12.2026: no sale open yet → the word&music Eventmate profile.
+                self.assertEqual([(a.attrs.get("href"), a.attrs.get("target"), a.attrs.get("rel"))
+                                  for a in header.find("a", cls="btn-acc")],
+                                 [(f"{TICKETS_PROFILE}?locale={lang}", "_blank", "noopener")] * 2)
 
     def test_listing_retains_october_24_in_archive_without_archived_sales(self):
         for prefix, lang, title, venue, _ in LANGUAGES:
             with self.subTest(language=lang):
                 listing = Document(ROOT / prefix / "concerts.html").root
                 upcoming = list(listing.find('article', cls='upc'))
-                self.assertEqual(len(upcoming), 0)
+                self.assertEqual(len(upcoming), 1, "Only the announced concert is upcoming")
+                self.assertIn(f"/{prefix}concerts/{CURRENT_CONCERT}", links(upcoming[0]))
+                self.assertNotIn(f"/{prefix}{SLUG}", links(upcoming[0]))
                 archive = section(listing, "archive")
                 route = f"/{prefix}{SLUG}"
                 archive_links = [href for href in links(archive) if "/concerts/" in href]
