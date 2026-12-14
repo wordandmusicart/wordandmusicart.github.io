@@ -28,11 +28,13 @@ class StarsTicketMetadataAcceptance(unittest.TestCase):
                     self.assertFalse(list(doc.find(cls='sticky-buy')))
                     self.assertFalse(list(doc.find(cls='status')))
 
-    def test_home_feature_hidden_and_listing_archives_november_29(self):
+    def test_home_feature_no_longer_shows_november_29_and_listing_archives_it(self):
         for prefix, lang in (('', 'uk'), ('en/', 'en')):
             with self.subTest(language=lang):
                 home = Document(ROOT / prefix / 'index.html').root
-                self.assertEqual(list(home.find('aside')), [])
+                for aside in home.find('aside'):
+                    self.assertFalse([href for href in links(aside) if 'towards-the-stars-29112026' in href],
+                                     'The home feature now announces the next concert')
                 concerts = Document(ROOT / prefix / 'concerts.html').root
                 detail = f'/{prefix}concerts/towards-the-stars-29112026.html'
                 archive = next(s for s in concerts.find('section') if s.attrs.get('id') == 'archive')

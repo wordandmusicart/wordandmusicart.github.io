@@ -17,6 +17,8 @@ const VIVRE = 'concerts/vivre-aimer-rever.html';
 const TICKET = 'https://eventmate.app/events/share/na-krilah-kohanna-koncert-vokalnoi-muziki';
 const WINGS24 = 'concerts/on-the-wings-of-love-24102026.html';
 const TICKET24 = TICKET + '-v-budinku-vcenih';
+// Announced 14.12.2026; concert.html is its alias. No sale, poster or programme yet.
+const CURRENT = 'concerts/new-year-fantasy-27122026.html';
 const programmeRoutes = ['/concert.html', '/en/concert.html', ...['concerts', 'en/concerts'].flatMap(directory =>
   fs.readdirSync(path.join(ROOT, directory)).filter(file => file.endsWith('.html')).map(file => '/' + directory + '/' + file))];
 
@@ -69,7 +71,35 @@ async function scroll(page, fraction) {
         });
       }
     }
-    for (const prefix of ['', 'en/']) for (const route of ['concert.html', 'concerts/towards-the-stars-29112026.html']) {
+    for (const prefix of ['', 'en/']) for (const route of ['concert.html', CURRENT]) {
+      for (const width of [320, 390, 900, 1440]) {
+        await test(`${prefix + route} announced concert without sale shows placeholder poster and no sale actions at ${width}px`, width, async page => {
+          await open(page, '/' + prefix + route);
+          assert.equal(await page.locator('.sticky-buy').count(), 0);
+          assert.equal(await page.locator('.subnav .r').count(), 0);
+          assert.equal(await page.locator('main a[href*="eventmate.app"]').count(), 0);
+          assert.equal(await page.locator('.status').count(), 1);
+          assert.equal(await page.locator('.crumbs .status.status-pending').count(), 1);
+          assert.equal(await page.locator('.c-hero img').count(), 0, 'No poster was supplied');
+          const placeholder = await page.locator('.c-hero .poster.poster-placeholder').boundingBox();
+          assert.ok(placeholder && placeholder.width > 0 && placeholder.height > 0, 'Grey poster placeholder is visible');
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'No horizontal scrolling');
+          assert.equal(await page.locator('#program').count(), 0, 'Empty programme block is not shown');
+          for (const identity of ['about', 'artists', 'venue']) {
+            const link = page.locator(`.subnav .links a[href="#${identity}"]`);
+            assert.equal(await link.count(), 1);
+            await link.click();
+            assert.equal(new URL(page.url()).hash, '#' + identity);
+            assert.ok(await page.locator('#' + identity).isVisible());
+          }
+          for (const fraction of [0, 0.5, 1]) {
+            await scroll(page, fraction);
+            assert.equal(await page.locator('.sticky-buy').count(), 0);
+          }
+        });
+      }
+    }
+    for (const prefix of ['', 'en/']) for (const route of ['concerts/towards-the-stars-29112026.html']) {
       for (const width of [320, 390, 900, 1440]) {
         await test(`${prefix + route} archived November 29 concert retains usable navigation without sale actions at ${width}px`, width, async page => {
           await open(page, '/' + prefix + route);

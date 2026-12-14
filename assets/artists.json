@@ -255,7 +255,8 @@
       "concerts/amore-eterno.html#artists",
       "concerts/melodies-eternelles.html#artists",
       "concerts/soul-wanderings.html#artists",
-      "concerts/stabat-mater.html#artists"
+      "concerts/stabat-mater.html#artists",
+      "concerts/new-year-fantasy-27122026.html#artists"
     ],
     "portrait": {
       "src": "/assets/img/mariia-popovych.jpg",
@@ -515,7 +516,8 @@
     "sources": [
       "concerts/autumn-rendezvous.html#artists",
       "concerts/christmas-kaleidoscope.html#artists",
-      "concerts/on-the-wings-of-love.html#artists"
+      "concerts/on-the-wings-of-love.html#artists",
+      "concerts/new-year-fantasy-27122026.html#artists"
     ],
     "portrait": {
       "src": "/assets/img/lidiia-hlinska-portrait-tone-20261004.jpg",
@@ -527,7 +529,12 @@
         "size": 1900
       },
       "source": "Owner-supplied photograph IMG_7982 (iPhone 15 Plus, 2026-06-04), owner-retouched IMG_7982.psd flattened to JPEG with metadata kept except GPS, 2026-10-03. Replaces the AI-enhanced performance crop. Originals: Google Drive 03_Вебсайт/01_Оригінали_медіа/Портрети. Owner requested contrast and sharpness correction, 2026-10-04. Photoshop Brightness 0 / Contrast +14 and Unsharp Mask 60%, radius 1.1 px, threshold 3 on a duplicated layer; full 4284x5712 framing and original JPEG preserved (SHA256 db146d9e9ae68219d6338137fb6c40e64142c4e8ed6acdc4d78eae9f74e2d2d8). Layered PSD preserved with originals. ImageGen preview rejected because it reconstructed details. Owner rejected the wide circle on 2026-10-04. Tighter circle (1020, 920, 1900) optically centres the tilted head, reduces the left wall and preserves curls; face_rotation=20 is analysis-only to detect the tilted head, not the background sculpture.",
-      "face_rotation": 20
+      "face_rotation": 20,
+      "programme_crop": [
+        745,
+        737,
+        2450
+      ]
     }
   },
   {
@@ -1169,7 +1176,8 @@
     },
     "group": "vocal",
     "sources": [
-      "concerts/towards-the-stars-29112026.html#artists"
+      "concerts/towards-the-stars-29112026.html#artists",
+      "concerts/new-year-fantasy-27122026.html#artists"
     ],
     "portrait": {
       "src": "/assets/img/yu-haonan.jpg",
@@ -1187,5 +1195,37 @@
         4344
       ]
     }
+  },
+  {
+    "id": "karina-mikaelian",
+    "name": {
+      "uk": "Каріна Мікаелян",
+      "en": "Karina Mikaelian"
+    },
+    "role": {
+      "uk": "Фортепіано",
+      "en": "Piano"
+    },
+    "group": "music",
+    "sources": [
+      "concerts/new-year-fantasy-27122026.html#artists"
+    ],
+    "portrait": null
+  },
+  {
+    "id": "olena-molchanova",
+    "name": {
+      "uk": "Олена Молчанова",
+      "en": "Olena Molchanova"
+    },
+    "role": {
+      "uk": "Флейта",
+      "en": "Flute"
+    },
+    "group": "music",
+    "sources": [
+      "concerts/new-year-fantasy-27122026.html#artists"
+    ],
+    "portrait": null
   }
 ]

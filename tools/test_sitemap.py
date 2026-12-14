@@ -21,11 +21,13 @@ ROOT = Path(os.environ.get("SITE_ROOT", Path(__file__).resolve().parents[1]))
 ORIGIN = "https://wordandmusic.art"
 SM = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 XHTML = "{http://www.w3.org/1999/xhtml}"
+# The current concert alias follows the announced concert (owner, 14.12.2026).
+CURRENT = "concerts/new-year-fantasy-27122026.html"
 ALIASES = {
     "concerts/on-the-wings-of-love-25102026.html": "concerts/on-the-wings-of-love-24102026.html",
     "en/concerts/on-the-wings-of-love-25102026.html": "en/concerts/on-the-wings-of-love-24102026.html",
-    "concert.html": "concerts/towards-the-stars-29112026.html",
-    "en/concert.html": "en/concerts/towards-the-stars-29112026.html",
+    "concert.html": CURRENT,
+    "en/concert.html": "en/" + CURRENT,
 }
 
 

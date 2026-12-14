@@ -24,6 +24,7 @@ WINGS_OCTOBER_24 = "concerts/on-the-wings-of-love-24102026.html"
 VIVRE = "concerts/vivre-aimer-rever.html"
 NOVEMBER_22 = "concerts/vivre-aimer-rever-22112026.html"
 NOVEMBER_29 = "concerts/towards-the-stars-29112026.html"
+CURRENT = "concerts/new-year-fantasy-27122026.html"  # concert.html alias since 14.12.2026
 TICKET = "https://eventmate.app/events/share/na-krilah-kohanna-koncert-vokalnoi-muziki"
 TICKET_24 = "https://eventmate.app/events/share/na-krilah-kohanna-koncert-vokalnoi-muziki-v-budinku-vcenih"
 RANGE = re.compile(r"\d{2}:\d{2}\s*[–—-]\s*\d{2}:\d{2}")
@@ -45,10 +46,13 @@ def facts(doc):
 
 
 class OctoberRolloverAcceptance(unittest.TestCase):
-    def test_home_retains_latest_archive_without_upcoming(self):
+    def test_home_retains_latest_archive_and_announces_current_concert(self):
         for prefix, lang in (("", "uk"), ("en/", "en")):
             doc = Document(ROOT / prefix / "index.html").root
-            self.assertEqual(list(doc.find("aside")), [])
+            asides = list(doc.find("aside"))
+            self.assertEqual(len(asides), 1)
+            self.assertIn('/' + prefix + CURRENT, links(asides[0]))
+            self.assertNotIn('/' + prefix + NOVEMBER_29, links(asides[0]))
             archive = section(doc, 'past-concerts')
             self.assertIn('/' + prefix + NOVEMBER_29, links(archive))
             self.assertIn('/' + prefix + WINGS_OCTOBER_24, links(archive))
@@ -56,16 +60,18 @@ class OctoberRolloverAcceptance(unittest.TestCase):
     def test_current_and_named_routes_show_identical_confirmed_programme(self):
         for prefix in ('', 'en/'):
             current = Document(ROOT / prefix / 'concert.html').root
-            named = Document(ROOT / prefix / NOVEMBER_29).root
+            named = Document(ROOT / prefix / CURRENT).root
             self.assertEqual([normalized(n) for n in current.find('h1')], [normalized(n) for n in named.find('h1')])
             self.assertEqual(facts(current), facts(named))
-            for identity in ('program', 'artists', 'venue'):
+            for identity in ('about', 'artists', 'venue'):
                 self.assertEqual(normalized(section(current, identity)), normalized(section(named, identity)))
             for doc in (current, named):
+                self.assertFalse([n for n in doc.find('section') if n.attrs.get('id') == 'program'],
+                                 'No programme was supplied: the empty block is not shown')
                 hero = next(doc.find('section', 'c-hero'))
-                self.assertFalse(list(hero.find(cls='poster-placeholder')))
-                self.assertEqual(len(list(hero.find('img'))), 1)
-                self.assertIn('towards-the-stars-29112026-poster-night.jpg', next(hero.find('img')).attrs['src'])
+                # No poster was supplied yet: a neutral grey placeholder, no image.
+                self.assertEqual(len(list(hero.find(cls='poster-placeholder'))), 1)
+                self.assertEqual(list(hero.find('img')), [])
 
     def test_vivre_archive_preserves_approved_content_without_ticket_or_sales_markup(self):
         baseline = json.loads((ROOT / "tools/fixtures/october_rollover_content.json").read_text())
@@ -92,7 +98,8 @@ class OctoberRolloverAcceptance(unittest.TestCase):
         for prefix in ("", "en/"):
             doc = Document(ROOT / prefix / "concerts.html").root
             upcoming = list(doc.find("article", "upc"))
-            self.assertEqual(len(upcoming), 0)
+            self.assertEqual(len(upcoming), 1)
+            self.assertIn("/" + prefix + CURRENT, links(upcoming[0]))
             archive = section(doc, "archive")
             archive_routes = {urlsplit(href).path for href in links(archive)
                               if urlsplit(href).path.startswith("/" + prefix + "concerts/")}
@@ -150,14 +157,14 @@ class OctoberRolloverAcceptance(unittest.TestCase):
 
     def test_paired_routes_metadata_sitemap_and_artist_sources_follow_rollover(self):
         urls = {n.text for n in ET.parse(ROOT / "sitemap.xml").iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
-        for relative in ("concert.html", WINGS, WINGS_OCTOBER_24, VIVRE, NOVEMBER_22, NOVEMBER_29):
+        for relative in ("concert.html", WINGS, WINGS_OCTOBER_24, VIVRE, NOVEMBER_22, NOVEMBER_29, CURRENT):
             for prefix, lang in (("", "uk"), ("en/", "en")):
                 with self.subTest(page=prefix + relative):
                     path = ROOT / prefix / relative
                     self.assertTrue(path.is_file())
                     doc = Document(path).root
                     canonical = [n.attrs.get("href") for n in doc.find("link") if n.attrs.get("rel") == "canonical"]
-                    canonical_relative = NOVEMBER_29 if relative == "concert.html" else relative
+                    canonical_relative = CURRENT if relative == "concert.html" else relative
                     self.assertEqual(canonical, [ORIGIN + "/" + prefix + canonical_relative])
                     self.assertIn(canonical[0], urls)
                     alternates = {n.attrs.get("hreflang"): n.attrs.get("href") for n in doc.find("link") if n.attrs.get("rel") == "alternate"}

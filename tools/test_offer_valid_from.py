@@ -9,23 +9,31 @@ import unittest
 
 if __package__:
     from .structured_data import event
-    from .test_event_end_date import ROOT, events
+    from .test_event_end_date import ROOT, events, CURRENT_CONCERT
 else:
     import sys
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from structured_data import event
-    from test_event_end_date import ROOT, events
+    from test_event_end_date import ROOT, events, CURRENT_CONCERT
 
 
 class OfferOpeningDate(unittest.TestCase):
     def test_current_concert_pages_omit_valid_from_when_not_supplied(self):
         for prefix in ('', 'en/'):
-            for name in ('concert.html', 'concerts/on-the-wings-of-love-24102026.html'):
+            for name in ('concerts/on-the-wings-of-love-24102026.html',
+                         'concerts/towards-the-stars-29112026.html'):
                 path = ROOT / prefix / name
                 with self.subTest(page=str(path.relative_to(ROOT))):
                     found = events(path.read_text())
                     self.assertEqual(found, [], "Archived concert has no current ticket offer")
+            # The announced concert has no ticket sale yet: an event, but no offer.
+            for name in ('concert.html', f'concerts/{CURRENT_CONCERT}.html'):
+                path = ROOT / prefix / name
+                with self.subTest(page=str(path.relative_to(ROOT))):
+                    found = events(path.read_text())
+                    self.assertEqual(len(found), 1)
+                    self.assertNotIn('offers', found[0], "No ticket sale was supplied yet")
 
     def source(self, lang, opening_date=None):
         date = 'Дата' if lang == 'uk' else 'Date'
