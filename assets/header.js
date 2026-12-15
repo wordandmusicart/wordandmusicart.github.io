@@ -4,8 +4,9 @@
   if (!header) return;
   const nav = header.querySelector('#nav');
   const button = header.querySelector('.menu-btn');
+  const logo = header.querySelector(':scope > .logo');
   const mobile = matchMedia('(max-width:1100px)');
-  // The home page keeps its header in place on desktop and portrait mobile slides (owner requests, 3 Oct & 15 Dec 2026).
+  // The home page keeps its top bar pinned on desktop and portrait mobile slides (owner requests, 3 Oct & 15 Dec 2026).
   const pinned = () => document.body.classList.contains('home') && (!mobile.matches || innerHeight >= 500);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const subnav = document.querySelector('.subnav');
@@ -20,6 +21,26 @@
   let frame = 0;
   let menuOpen = false;
   let currentSectionLink = null;
+  let backdrop = null;
+
+  if (button) {
+    const isEn = document.documentElement.lang.toLowerCase().startsWith('en');
+    const lblMenu = document.createElement('span');
+    lblMenu.className = 'lbl lbl-menu';
+    lblMenu.textContent = isEn ? 'Menu' : 'Меню';
+    const lblClose = document.createElement('span');
+    lblClose.className = 'lbl lbl-close';
+    lblClose.textContent = isEn ? 'Close' : 'Закрити';
+    button.append(lblMenu, lblClose);
+    button.classList.add('has-labels');
+  }
+  if (nav) {
+    backdrop = document.createElement('div');
+    backdrop.className = 'nav-backdrop';
+    backdrop.setAttribute('aria-hidden', 'true');
+    nav.parentNode.insertBefore(backdrop, nav);
+    backdrop.addEventListener('click', () => setMenu(false));
+  }
 
   function updateSubnav() {
     if (!sections.length) return;
@@ -51,8 +72,15 @@
 
   function showHeader(show) {
     header.classList.toggle('is-hidden', !show);
-    // A translated header must not leave invisible links in the tab sequence.
-    header.inert = !show;
+    if (mobile.matches) {
+      // Only the top logo bar hides on scroll; the bottom floating menu button stays interactive.
+      header.inert = false;
+      if (logo) logo.inert = !show;
+    } else {
+      // A translated desktop header must not leave invisible links in the tab sequence.
+      header.inert = !show;
+      if (logo) logo.inert = false;
+    }
   }
   function updateNavInert() {
     if (nav) nav.inert = mobile.matches ? !menuOpen : false;
@@ -60,6 +88,7 @@
   function setMenu(open, returnFocus = false) {
     menuOpen = open && mobile.matches;
     nav?.classList.toggle('open', menuOpen);
+    backdrop?.classList.toggle('open', menuOpen);
     updateNavInert();
     button?.setAttribute('aria-expanded', String(menuOpen));
     document.documentElement.classList.toggle('menu-open', menuOpen);
@@ -85,7 +114,19 @@
   }
   button?.addEventListener('click', () => setMenu(!menuOpen));
   nav?.addEventListener('click', e => {
-    if (e.target.closest('a')) setMenu(false);
+    const anchor = e.target.closest('a');
+    if (!anchor) return;
+    setMenu(false);
+    const url = new URL(anchor.href, location.href);
+    const norm = p => p.replace(/\/index\.html$/, '/');
+    if (document.body.classList.contains('home') && mobile.matches && norm(url.pathname) === norm(location.pathname) && url.hash) {
+      const target = document.getElementById(url.hash.slice(1));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+        history.replaceState(null, '', url.hash);
+      }
+    }
   });
   subnav?.addEventListener('click', e => {
     const link = e.target.closest('.links a[href^="#"]');
