@@ -10,8 +10,8 @@ const mainSnapType = page => page.evaluate(() => getComputedStyle(document.query
 (async () => {
   const browser = await chromium.launch();
   let failed = 0;
-  const test = async (name, viewport, route, fn) => {
-    const context = await browser.newContext({viewport, locale: 'uk-UA', timezoneId: 'Europe/Kyiv'});
+  const test = async (name, viewport, route, fn, colorScheme = 'light') => {
+    const context = await browser.newContext({viewport, colorScheme, locale: 'uk-UA', timezoneId: 'Europe/Kyiv'});
     const page = await context.newPage();
     try { await page.goto(BASE + route, {waitUntil: 'networkidle'}); await fn(page); console.log('PASS', name); }
     catch (e) { failed++; console.log('FAIL', name, '\n', e.message); }
@@ -34,14 +34,14 @@ const mainSnapType = page => page.evaluate(() => getComputedStyle(document.query
         .catch(async () => assert.fail(`#contacts should align to the top, got ${await page.evaluate(() => scrollY)}`));
     });
     for (const vp of [{width: 375, height: 667}, {width: 390, height: 844}, {width: 412, height: 915}]) {
-      await test(`${route} mobile ${vp.width}x${vp.height} snaps cleanly with no pill overlap`, vp, route, async page => {
+      await test(`${route} mobile ${vp.width}x${vp.height} snaps cleanly with bare logo and no overlap`, vp, route, async page => {
         assert.equal(await mainSnapType(page), 'y mandatory');
         const info = await page.evaluate(() => {
           const main = document.querySelector('body.home > main');
           const btn = document.querySelector('.menu-btn').getBoundingClientRect();
           const logoEl = document.querySelector('.hdr > .logo');
           const logo = logoEl.getBoundingClientRect();
-          const logoRadius = getComputedStyle(logoEl).borderTopLeftRadius;
+          const logoStyle = getComputedStyle(logoEl);
           const slides = [...document.querySelectorAll('.hero > .main, .hero > aside, .home-scene:not(.hero)')].map(s => {
             const cs = getComputedStyle(s);
             const r = s.getBoundingClientRect();
@@ -57,17 +57,23 @@ const mainSnapType = page => page.evaluate(() => getComputedStyle(document.query
           return {
             docW: document.documentElement.scrollWidth,
             btn: {top: Math.round(btn.top), bottom: Math.round(btn.bottom), left: Math.round(btn.left), right: Math.round(btn.right)},
-            logo: {top: Math.round(logo.top), bottom: Math.round(logo.bottom), left: Math.round(logo.left), right: Math.round(logo.right), radius: logoRadius},
+            logo: {
+              top: Math.round(logo.top), bottom: Math.round(logo.bottom),
+              left: Math.round(logo.left), right: Math.round(logo.right),
+              bg: logoStyle.backgroundColor, border: logoStyle.borderTopWidth, shadow: logoStyle.boxShadow,
+            },
             slides,
           };
         });
         assert.ok(info.docW <= vp.width, `docW ${info.docW} <= ${vp.width}`);
         assert.equal(info.slides.length, 7);
         assert.ok(info.btn.bottom <= vp.height && info.btn.top >= vp.height - 80, `menu button ${JSON.stringify(info.btn)} pinned at bottom`);
-        assert.ok(info.logo.top >= 8 && info.logo.top <= 20, `top logo pill must float with space above: ${JSON.stringify(info.logo)}`);
-        assert.ok(info.logo.bottom <= 60, `top logo pill must stay compact (bottom<=60): ${JSON.stringify(info.logo)}`);
-        assert.equal(info.logo.radius, '999px', 'top logo pill must be rounded');
-        assert.ok(Math.abs((info.logo.left + info.logo.right) / 2 - vp.width / 2) <= 2, `top logo pill must be centered: ${JSON.stringify(info.logo)}`);
+        assert.ok(info.logo.top >= 8 && info.logo.top <= 20, `top logo must float with space above: ${JSON.stringify(info.logo)}`);
+        assert.ok(info.logo.bottom <= 60, `top logo must stay compact (bottom<=60): ${JSON.stringify(info.logo)}`);
+        assert.equal(info.logo.bg, 'rgba(0, 0, 0, 0)', 'home top logo has no pill background');
+        assert.equal(info.logo.border, '0px', 'home top logo has no pill border');
+        assert.equal(info.logo.shadow, 'none', 'home top logo has no pill shadow');
+        assert.ok(Math.abs((info.logo.left + info.logo.right) / 2 - vp.width / 2) <= 2, `top logo must be centered: ${JSON.stringify(info.logo)}`);
         for (let i = 0; i < info.slides.length; i++) {
           const slide = info.slides[i];
           assert.equal(slide.align, 'start', `${slide.id} scrollSnapAlign`);
@@ -75,12 +81,14 @@ const mainSnapType = page => page.evaluate(() => getComputedStyle(document.query
           assert.ok(Math.abs(slide.height - vp.height) <= 1, `${slide.id} height ${slide.height} !== ${vp.height}`);
           assert.ok(slide.overflowY <= 1, `${slide.id} overflowY ${slide.overflowY}`);
           await page.evaluate(top => document.querySelector('body.home > main').scrollTo({top, behavior: 'instant'}), slide.top);
-          await page.waitForTimeout(250);
+          await page.waitForTimeout(350);
           const overlap = await page.evaluate(idx => {
             const main = document.querySelector('body.home > main');
             const s = [...document.querySelectorAll('.hero > .main, .hero > aside, .home-scene:not(.hero)')][idx];
-            const b = document.querySelector('.menu-btn').getBoundingClientRect();
+            const btnEl = document.querySelector('.menu-btn');
+            const b = btnEl.getBoundingClientRect();
             const l = document.querySelector('.hdr > .logo').getBoundingClientRect();
+            const hdr = document.querySelector('.hdr');
             const hits = [];
             const topHits = [];
             for (const el of s.querySelectorAll('a, button, h1, h2, p, .venue-caption, footer > div, footer nav')) {
@@ -93,14 +101,27 @@ const mainSnapType = page => page.evaluate(() => getComputedStyle(document.query
                 topHits.push(`${el.tagName}:${(el.innerText || '').trim().slice(0, 24)} top=${Math.round(r.top)} vs logoBottom=${Math.round(l.bottom)}`);
               }
             }
-            return {scrollTop: Math.round(main.scrollTop), expectedTop: idx * Math.round(s.getBoundingClientRect().height), hits, topHits};
+            return {
+              scrollTop: Math.round(main.scrollTop),
+              inverted: hdr.classList.contains('is-inverted'),
+              btnInverted: btnEl.classList.contains('is-inverted'),
+              btnBg: getComputedStyle(btnEl).backgroundColor,
+              lightShown: getComputedStyle(hdr.querySelector('.logo-light')).display !== 'none',
+              darkShown: getComputedStyle(hdr.querySelector('.logo-dark')).display !== 'none',
+              hits, topHits,
+            };
           }, i);
           assert.ok(Math.abs(overlap.scrollTop - slide.top) <= 1, `${slide.id} scrollTop ${overlap.scrollTop} vs ${slide.top}`);
+          assert.equal(overlap.inverted, slide.id === 'about', `${slide.id} inverted class`);
+          assert.equal(overlap.btnInverted, slide.id === 'about', `${slide.id} .menu-btn inverted class`);
+          assert.equal(overlap.btnBg, slide.id === 'about' ? 'rgb(245, 245, 245)' : 'rgb(22, 22, 22)', `${slide.id} .menu-btn light-mode bg`);
+          assert.equal(overlap.lightShown, slide.id !== 'about', `${slide.id} light-mode logo visibility`);
+          assert.equal(overlap.darkShown, slide.id === 'about', `${slide.id} dark-mode logo visibility`);
           assert.deepEqual(overlap.hits, [], `${slide.id} overlaps .menu-btn`);
-          assert.deepEqual(overlap.topHits, [], `${slide.id} overlaps top .logo pill`);
+          assert.deepEqual(overlap.topHits, [], `${slide.id} overlaps top .logo`);
         }
         await page.locator('.menu-btn').click();
-        await page.waitForTimeout(300);
+        await page.waitForTimeout(350);
         await page.locator('#nav a[href$="#contacts"]').click();
         await page.waitForFunction(() => {
           const main = document.querySelector('body.home > main');
@@ -110,6 +131,30 @@ const mainSnapType = page => page.evaluate(() => getComputedStyle(document.query
       });
     }
   }
+  await test('/ dark mobile inverts logo and menu pill polarity over #about and restores when drawer opens', {width: 390, height: 844}, '/', async page => {
+    const readState = async () => page.evaluate(() => {
+      const btn = document.querySelector('.menu-btn');
+      return {
+        inverted: document.querySelector('.hdr').classList.contains('is-inverted'),
+        btnInverted: btn.classList.contains('is-inverted'),
+        btnBg: getComputedStyle(btn).backgroundColor,
+        lightShown: getComputedStyle(document.querySelector('.hdr .logo-light')).display !== 'none',
+        darkShown: getComputedStyle(document.querySelector('.hdr .logo-dark')).display !== 'none',
+      };
+    });
+    const onHero = await readState();
+    assert.deepEqual(onHero, {inverted: false, btnInverted: false, btnBg: 'rgb(237, 237, 237)', lightShown: false, darkShown: true});
+    await page.evaluate(() => {
+      const top = document.getElementById('about').getBoundingClientRect().top + document.querySelector('body.home > main').scrollTop;
+      document.querySelector('body.home > main').scrollTo({top, behavior: 'instant'});
+    });
+    await page.waitForTimeout(350);
+    const onAbout = await readState();
+    assert.deepEqual(onAbout, {inverted: true, btnInverted: true, btnBg: 'rgb(28, 28, 28)', lightShown: true, darkShown: false});
+    await page.locator('.menu-btn').click();
+    await page.waitForTimeout(350);
+    assert.equal(await page.locator('.menu-btn').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(237, 237, 237)', 'open drawer restores normal --btn contrast');
+  }, 'dark');
   await test('/ short landscape phone scrolls freely', {width: 844, height: 390}, '/', async page => {
     assert.equal(await snapType(page), 'none');
     assert.equal(await mainSnapType(page), 'none');
@@ -117,6 +162,15 @@ const mainSnapType = page => page.evaluate(() => getComputedStyle(document.query
   for (const [label, viewport] of [['desktop', {width: 1440, height: 900}], ['mobile', {width: 390, height: 844}]]) {
     await test(`/artists.html ${label} scrolls freely`, viewport, '/artists.html', async page => {
       assert.equal(await snapType(page), 'none');
+      if (label === 'mobile') {
+        const pill = await page.locator('.hdr > .logo').evaluate(el => {
+          const r = el.getBoundingClientRect();
+          return {radius: getComputedStyle(el).borderTopLeftRadius, width: Math.round(r.width), height: Math.round(r.height), left: Math.round(r.left), right: Math.round(r.right)};
+        });
+        assert.equal(pill.radius, '999px');
+        assert.ok(pill.height >= 50 && pill.height <= 56, `inner pill height should be ~52px: ${JSON.stringify(pill)}`);
+        assert.ok(pill.width >= 350 && pill.left === 16 && pill.right === 374, `inner pill should span full mobile width with 16px inset: ${JSON.stringify(pill)}`);
+      }
     });
   }
   await browser.close();
