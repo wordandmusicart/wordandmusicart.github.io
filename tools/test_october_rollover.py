@@ -151,10 +151,10 @@ class OctoberRolloverAcceptance(unittest.TestCase):
                           if n.attrs.get("name") == "description" or n.attrs.get("property") == "og:description"]
                 for text in texts:
                     without_ranges = RANGE.sub("", text)
-                    # November 22 has only a confirmed start; all older supplied
-                    # ranges must still retain their confirmed ends.
+                    # November 22 and December 27 (CURRENT) have only a confirmed start (16:00);
+                    # all older supplied ranges must still retain their confirmed ends.
                     relative = path.relative_to(ROOT).as_posix()
-                    if relative in {'concert.html', 'en/concert.html', NOVEMBER_22, 'en/' + NOVEMBER_22}:
+                    if relative in {'concert.html', 'en/concert.html', NOVEMBER_22, 'en/' + NOVEMBER_22, CURRENT, 'en/' + CURRENT}:
                         self.assertNotRegex(without_ranges, r"\b18:00\b")
                     else:
                         self.assertNotRegex(without_ranges, r"\b(?:16|18):00\b",
