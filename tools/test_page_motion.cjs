@@ -7,7 +7,7 @@ const GALLERY = '/photo/stabat-mater.html';
 // animation. Readiness gates only genuinely pending photos, without animating
 // their release; decoded photos remain painted across delayed JS activation.
 function observeMotion() {
- window.__motionTest = {waapi:[], transitions:[], nativeReveals:[], shows:[]};
+ window.__motionTest = {waapi:[], transitions:[], nativeReveals:[], shows:[], vtDone: Promise.resolve()};
  const original = Element.prototype.animate;
  Element.prototype.animate = function(...args) {
   if (this.matches('main') || this.closest('main')) {
@@ -21,7 +21,12 @@ function observeMotion() {
   }
  }, true);
  addEventListener('pagereveal', event => {
-  if (event.isTrusted) window.__motionTest.nativeReveals.push(Boolean(event.viewTransition));
+  if (event.isTrusted) {
+   window.__motionTest.nativeReveals.push(Boolean(event.viewTransition));
+   if (event.viewTransition?.finished) {
+    window.__motionTest.vtDone = event.viewTransition.finished.catch(() => {});
+   }
+  }
  });
  addEventListener('pageshow', event => window.__motionTest.shows.push(event.persisted));
 }
@@ -132,6 +137,7 @@ async function earlyRevealRoute(page) {
       'Supported Chromium navigation still uses its native cross-document transition');
     }
     await assertNoRevealMotion(page,'Navigation, including an unsupported native transition');
+    await page.evaluate(() => window.__motionTest.vtDone);
     await page.goBack();
     await page.waitForURL(BASE+GALLERY);
     await waitVisible(page);
