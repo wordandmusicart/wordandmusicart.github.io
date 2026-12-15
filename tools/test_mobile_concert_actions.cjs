@@ -26,7 +26,7 @@ async function open(page, route) {
   await page.goto(BASE + route, {waitUntil: 'domcontentloaded'});
   if (redirects[route]) {
     const destination = BASE + redirects[route];
-    await page.waitForURL(destination, {waitUntil: 'domcontentloaded'});
+    if (page.url() !== destination) await page.waitForURL(destination, {waitUntil: 'domcontentloaded'});
     assert.equal(page.url(), destination, `${route}: preserve language on date redirect`);
   }
   await page.evaluate(() => document.fonts.ready);
@@ -45,6 +45,7 @@ async function scroll(page, fraction) {
     const ctx = await browser.newContext({viewport: {width, height: 844},
       userAgent: 'WordMusicAcceptanceBot', reducedMotion: 'reduce'});
     ctx.setDefaultTimeout(5000);
+    await ctx.route(url => !url.href.startsWith(BASE), route => route.abort());
     try { await body(await ctx.newPage()); console.log(`PASS ${name}`); }
     catch (error) { failures++; console.error(`FAIL ${name}\n${error.stack}`); }
     finally { await ctx.close(); }
