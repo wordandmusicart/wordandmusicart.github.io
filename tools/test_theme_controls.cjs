@@ -93,7 +93,7 @@ async function context(browser, colorScheme = 'light') {
       try {
         const page = await ctx.newPage();
         for (const route of routes) {
-          await page.goto(BASE + route);
+          await page.goto(BASE + route, {waitUntil: 'domcontentloaded'});
           if (redirects[route]) {
             const destination = BASE + redirects[route];
             await page.waitForURL(destination, {waitUntil: 'domcontentloaded'});
@@ -175,7 +175,7 @@ async function context(browser, colorScheme = 'light') {
           const ctx = await context(browser, system);
           try {
             const page = await ctx.newPage();
-            await page.goto(BASE + route);
+            await page.goto(BASE + route, {waitUntil: 'domcontentloaded'});
             async function poster(mode) {
               await rendered(page, mode, {picture: false});
               await eventually(async () => {
