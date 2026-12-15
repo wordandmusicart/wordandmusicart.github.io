@@ -60,8 +60,10 @@ async function rendered(page, mode, {picture = true} = {}) {
     assert.ok(result.darkLogos.every(shown => shown === (mode === 'dark')), 'Dark-mode logos must follow chosen theme');
     if (picture) {
       assert.ok(!result.placeholder, 'Owner supplied December home banner artwork');
-      assert.match(result.banner || '', /new-year-fantasy-27122026-banner-night[-.]/);
-      assert.ok(result.bannerLoaded, 'The December night banner must load in both light and dark themes');
+      assert.match(result.banner || '', mode === 'dark'
+        ? /new-year-fantasy-27122026-banner-light[-.]/
+        : /new-year-fantasy-27122026-banner-night[-.]/);
+      assert.ok(result.bannerLoaded, 'The December banner must load in the chosen theme');
     }
   }, `Rendering must resolve to ${mode}`);
 }
