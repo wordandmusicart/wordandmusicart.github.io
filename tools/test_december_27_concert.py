@@ -1,6 +1,6 @@
 """Independent acceptance for the owner-announced 27 December concert.
 
-«Новорічна Фантазія» / "New Year Fantasy", 27.12.2026, 15:00 (start only, no
+«Новорічна Фантазія» / "New Year Fantasy", 27.12.2026, 16:00 (start only, no
 end time), Tauvers Gallery International, Kyiv, 6 Olhynska St, price 300 ₴
 (owner, 15.12.2026). Poster (4:5 night + light) and 16:9 (night + light) banner
 artwork are supplied; no programme and no Eventmate sale yet: status «Скоро у продажу» /
@@ -29,7 +29,7 @@ else:
 
 SLUG = 'concerts/new-year-fantasy-27122026.html'
 ARCHIVED = 'concerts/towards-the-stars-29112026.html'
-START = '2026-12-27T15:00:00+02:00'
+START = '2026-12-27T16:00:00+02:00'
 LANGS = (('', 'uk'), ('en/', 'en'))
 
 TITLE = {'uk': 'Новорічна Фантазія', 'en': 'New Year Fantasy'}
@@ -47,11 +47,11 @@ PERFORMERS['en'].append(('Hennadii Taraniuk', 'Spoken word'))
 WITHOUT_PHOTO = {'Каріна Мікаелян', 'Олена Молчанова', 'Karina Mikaelian', 'Olena Molchanova'}
 PRICE = '300 ₴'  # owner, 15.12.2026; no ticket link yet, so no structured offer
 HOME_LINE = {
-    'uk': 'Неділя, 15:00 · Tauvers Gallery International, вул. Ольгинська, 6',
-    'en': 'Sunday, 15:00 · Tauvers Gallery International, 6 Olhynska St',
+    'uk': 'Неділя, 16:00 · Tauvers Gallery International, вул. Ольгинська, 6',
+    'en': 'Sunday, 16:00 · Tauvers Gallery International, 6 Olhynska St',
 }
 PERFORMERS_LABEL = {'uk': 'Виконавці', 'en': 'Performers'}
-LISTING_TIME = {'uk': 'Нд · 15:00', 'en': 'Sun · 15:00'}
+LISTING_TIME = {'uk': 'Нд · 16:00', 'en': 'Sun · 16:00'}
 POSTER_NIGHT = '/assets/img/new-year-fantasy-27122026-poster-night.jpg'
 POSTER_LIGHT = '/assets/img/new-year-fantasy-27122026-poster-light.jpg'
 BANNER_NIGHT = '/assets/img/new-year-fantasy-27122026-banner-night.jpg'
@@ -81,7 +81,7 @@ class December27Acceptance(unittest.TestCase):
                     self.assertEqual([normalized(n) for n in doc.find('h1')], [TITLE[lang]])
                     pairs = facts(doc)
                     labels = ('Дата', 'Час', 'Ціна') if lang == 'uk' else ('Date', 'Time', 'Price')
-                    self.assertEqual(pairs[:3], [(labels[0], '27.12.2026'), (labels[1], '15:00'), (labels[2], PRICE)])
+                    self.assertEqual(pairs[:3], [(labels[0], '27.12.2026'), (labels[1], '16:00'), (labels[2], PRICE)])
                     found = [label for label, _ in pairs]
                     for forbidden in ('Початок', 'Завершення', 'Start', 'End'):
                         self.assertNotIn(forbidden, found, 'No separate endpoints were supplied')
@@ -92,7 +92,7 @@ class December27Acceptance(unittest.TestCase):
                     hero_text = normalized(hero)
                     self.assertIn(VENUE, hero_text)
                     self.assertIn(STREET[lang], hero_text)
-                    self.assertNotRegex(hero_text, r'15:00\s*[–—-]\s*\d{2}:\d{2}', 'No invented end time')
+                    self.assertNotRegex(hero_text, r'16:00\s*[–—-]\s*\d{2}:\d{2}', 'No invented end time')
 
     def test_status_poster_artwork_and_no_sale_actions(self):
         for prefix, lang in LANGS:
@@ -200,7 +200,7 @@ class December27Acceptance(unittest.TestCase):
                     self.assertRegex(meta.get('og:image', ''), POSTER_OG_RE)
                     self.assertTrue(meta.get('description'))
                     self.assertEqual(meta.get('og:description'), meta['description'])
-                    self.assertNotRegex(meta['description'], r'15:00\s*[–—-]')
+                    self.assertNotRegex(meta['description'], r'16:00\s*[–—-]')
                     twin_prefix = '' if prefix else 'en/'
                     twin = '/' + twin_prefix + (name if name == 'concert.html' else SLUG)
                     self.assertIn(twin, links(next(doc.find(cls='lang'))))
@@ -271,7 +271,7 @@ class December27Acceptance(unittest.TestCase):
                 self.assertIn(TITLE[lang], card_text)
                 self.assertIn('27.12', card_text)
                 self.assertIn(LISTING_TIME[lang], card_text)
-                self.assertNotRegex(card_text, r'15:00\s*[–—-]')
+                self.assertNotRegex(card_text, r'16:00\s*[–—-]')
                 pictures = list(card.find(cls='pic'))
                 self.assertEqual(len(pictures), 1)
                 self.assertIn('poster', classes(pictures[0]))
