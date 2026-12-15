@@ -1229,7 +1229,7 @@
     ],
     "portrait": {
       "src": "/assets/img/olena-molchanova.jpg",
-      "source": "Owner-supplied IMG_1411.HEIC (15 December 2026), composited on a custom minimalist Gallery Daylight background in Adobe Photoshop (BG — Gallery Daylight + BG Matte Wall Texture + BG Fine Grain); layered PSD and full-resolution sRGB JPEG (GPS removed) saved in 03 Вебсайт/01 Оригінали медіа/Портрети/Олена Молчанова.psd and Олена Молчанова.jpg, byte-identical JPEG in assets/img/olena-molchanova.jpg; circle crop computed per design-system §6 and separate 4:5 programme tile framing.",
+      "source": "Owner-supplied IMG_1411.HEIC (15 December 2026), composited on a custom minimalist Gallery Daylight background in Adobe Photoshop (BG — Gallery Daylight + BG Matte Wall Texture + BG Fine Grain); layered PSD and full-resolution sRGB JPEG (GPS removed) saved in 03 Вебсайт/01 Оригінали медіа/Портрети/Олена Молчанова.psd and Олена Молчанова.jpg, byte-identical JPEG in assets/img/olena-molchanova.jpg; circle crop computed per design-system §6 and separate 4:5 programme tile framing tightened to match Hennadii Taraniuk's head scale (owner request, 15 December 2026).",
       "width": 4284,
       "height": 5712,
       "crop": {
@@ -1238,9 +1238,9 @@
         "size": 2039
       },
       "programme_crop": [
-        398,
-        1350,
-        3488
+        700,
+        1760,
+        2820
       ]
     }
   }
