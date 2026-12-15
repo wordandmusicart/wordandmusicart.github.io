@@ -24,10 +24,10 @@ KNOWN_ARCHIVE_RANGES = {
     "on-the-wings-of-love": "18:00–19:30",
 }
 UNKNOWN_ARCHIVE_STARTS = {"amore-eterno", "christmas-kaleidoscope", "heartstrings"}
-# Owner announcement 14.12.2026: 27.12.2026, start 15:00 only (no end); price 300 ₴ added 15.12.2026
+# Owner announcement 14.12.2026: 27.12.2026, start 16:00 only (no end); price 300 ₴ added 15.12.2026
 # but no ticket link yet. concert.html is its alias.
 CURRENT_CONCERT = "new-year-fantasy-27122026"
-CURRENT_START = "2026-12-27T15:00:00+02:00"
+CURRENT_START = "2026-12-27T16:00:00+02:00"
 ANNOUNCED_CONCERTS = {
     "on-the-wings-of-love-24102026",
     "towards-the-stars-29112026",
@@ -79,7 +79,7 @@ class EventSchemaTest(unittest.TestCase):
                     self.assertNotIn("offers", found[0], "No ticket link was supplied yet")
                     hero = re.search(r'<section class="c-hero.*?</section>', page, re.S).group(0)
                     self.assertEqual(fact(hero, LABELS[lang][1]), '27.12.2026')
-                    self.assertEqual(fact(hero, LABELS[lang][0]), '15:00')
+                    self.assertEqual(fact(hero, LABELS[lang][0]), '16:00')
                     # Owner 15.12.2026: price 300 ₴; still no ticket link, hence no offers.
                     self.assertEqual(fact(hero, 'Ціна' if lang == 'uk' else 'Price'), '300 ₴')
 
