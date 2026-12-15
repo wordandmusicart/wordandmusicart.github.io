@@ -31,13 +31,16 @@ dedicated `100dvh` native vertical scroll-snap container (`scroll-snap-type: y m
 `scroll-snap-stop: always`) splitting `.hero > .main` and `.hero > aside` cleanly into
 two `100dvh` slides (7 slides total) so Chrome/Safari URL-bar resizing never breaks slide
 snap or causes peeking, with viewport-adaptive typography/spacing and full-bleed
-borderless content flowing behind the floating chrome. On mobile/tablet (`<=1100px`),
-`.hdr` pairs a centered compact top floating glass pill `.hdr > .logo` (`42px` height
-with `12px` top space, no full-width bar) with a fixed bottom-centered floating glass pill
-`.menu-btn` (`Меню`/`Закрити`, EN `Menu`/`Close`) and adaptive bottom-sheet drawer `#nav`;
-slide top padding and `--menu-room` guarantee zero overlap between either floating pill
-and page content or footer. `tools/test_home_snap.cjs`, `tools/test_desktop_header.cjs`,
-and `tools/test_mobile_header.cjs` verify all three breakpoints (`375×667`, `390×844`, `412×915`) and desktop.
+borderless content flowing behind the floating chrome. On mobile/tablet (`<=1100px`), `.hdr > .logo` sits centered near the top (`12px` top space):
+on `body.home` it floats bare without a pill and automatically flips between
+`logo-black.svg` and `logo-white.svg` (`.hdr.is-inverted`) over `.home .about` in both
+light and dark themes, while inner pages show a wide, larger `52px` floating glass pill (`16px` side inset on phones, `32px` on tablets);
+`.menu-btn` is a fixed bottom-centered contrast pill (`Меню`/`Закрити`, EN `Menu`/`Close`,
+`--btn` fill / `--btn-ink` text, inverting over `.about` when closed)
+with adaptive bottom-sheet drawer `#nav`. Slide top padding and `--menu-room` guarantee zero
+overlap between either top/bottom control and page content or footer. `tools/test_home_snap.cjs`,
+`tools/test_desktop_header.cjs`, and `tools/test_mobile_header.cjs` verify all three breakpoints
+(`375×667`, `390×844`, `412×915`) and desktop.
 
 ## Stable loading — 7 October 2026
 

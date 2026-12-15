@@ -6,6 +6,8 @@
   const button = header.querySelector('.menu-btn');
   const logo = header.querySelector(':scope > .logo');
   const mobile = matchMedia('(max-width:1100px)');
+  const homeMain = document.body.classList.contains('home') ? document.querySelector('body.home > main') : null;
+  const invertedBands = [...document.querySelectorAll('.about')];
   // The home page keeps its top bar pinned on desktop and portrait mobile slides (owner requests, 3 Oct & 15 Dec 2026).
   const pinned = () => document.body.classList.contains('home') && (!mobile.matches || innerHeight >= 500);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -70,6 +72,25 @@
     stickyBuy.inert = !show;
   }
 
+  function updateLogoContrast() {
+    if (!invertedBands.length) return;
+    if (!mobile.matches) {
+      header.classList.remove('is-inverted');
+      button?.classList.remove('is-inverted');
+      return;
+    }
+    const isOverInverted = el => {
+      if (!el) return false;
+      const rect = el.getBoundingClientRect();
+      const midY = (rect.top + rect.bottom) / 2;
+      return invertedBands.some(band => {
+        const r = band.getBoundingClientRect();
+        return r.top <= midY && r.bottom >= midY;
+      });
+    };
+    header.classList.toggle('is-inverted', isOverInverted(logo));
+    button?.classList.toggle('is-inverted', isOverInverted(button));
+  }
   function showHeader(show) {
     header.classList.toggle('is-hidden', !show);
     if (mobile.matches) {
@@ -111,6 +132,7 @@
     lastY = y;
     updateSubnav();
     updateStickyBuy();
+    updateLogoContrast();
   }
   button?.addEventListener('click', () => setMenu(!menuOpen));
   nav?.addEventListener('click', e => {
@@ -154,11 +176,13 @@
   });
   header.addEventListener('focusin', () => showHeader(true));
   window.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
-  window.addEventListener('pageshow', () => { lastY = Math.max(0, scrollY); showHeader(true); updateSubnav(); updateStickyBuy(); });
-  window.addEventListener('resize', () => { if (pinned()) showHeader(true); updateSubnav(); updateStickyBuy(); });
-  mobile.addEventListener('change', () => { setMenu(false); updateNavInert(); if (pinned()) showHeader(true); });
+  homeMain?.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
+  window.addEventListener('pageshow', () => { lastY = Math.max(0, scrollY); showHeader(true); updateSubnav(); updateStickyBuy(); updateLogoContrast(); });
+  window.addEventListener('resize', () => { if (pinned()) showHeader(true); updateSubnav(); updateStickyBuy(); updateLogoContrast(); });
+  mobile.addEventListener('change', () => { setMenu(false); updateNavInert(); if (pinned()) showHeader(true); updateLogoContrast(); });
   showHeader(true);
   updateSubnav();
   updateStickyBuy();
   updateNavInert();
+  updateLogoContrast();
 })();
