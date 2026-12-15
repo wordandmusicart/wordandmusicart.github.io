@@ -215,19 +215,26 @@ class November22Acceptance(unittest.TestCase):
                 )
 
     def test_about_section_matches_canonical_seven_paragraphs(self):
+        lead = {
+            'uk': 'Концерт «Vivre, Aimer, Rêver…» відбувся 22 листопада 2026 року в Будинку вчених у Києві.',
+            'en': 'The Vivre, Aimer, Rêver… concert took place on 22 November 2026 at the House of Scientists in Kyiv.',
+        }
         for prefix, lang in (('', 'uk'), ('en/', 'en')):
             with self.subTest(page=prefix + SLUG):
                 doc = Document(ROOT / prefix / SLUG).root
+                hero = next(doc.find('section', 'c-hero'))
+                self.assertEqual([p for p in hero.find('p') if 'sub' not in p.attrs.get('class', '').split()], [])
                 about = section(doc, 'about')
                 paragraphs = [normalized(p) for p in about.find('p')]
-                self.assertEqual(len(paragraphs), 7)
+                self.assertEqual(len(paragraphs), 8)
+                self.assertEqual(paragraphs[0], lead[lang])
                 about_text = ' '.join(paragraphs)
                 if lang == 'uk':
-                    self.assertEqual(paragraphs[1:5], UK_ABOUT_PARAGRAPHS[1:5])
+                    self.assertEqual(paragraphs[2:6], UK_ABOUT_PARAGRAPHS[1:5])
                     self.assertEqual(paragraphs[-1], UK_ABOUT_PARAGRAPHS[-1])
-                    self.assertEqual(paragraphs[0], UK_ABOUT_PARAGRAPHS[0].replace(
+                    self.assertEqual(paragraphs[1], UK_ABOUT_PARAGRAPHS[0].replace(
                         'Запрошуємо поринути у', 'Програма відкрила'))
-                    self.assertEqual(paragraphs[5], UK_ABOUT_PARAGRAPHS[5].replace('Вечір', 'Концерт'))
+                    self.assertEqual(paragraphs[6], UK_ABOUT_PARAGRAPHS[5].replace('Вечір', 'Концерт'))
                     for stale in (
                         'Є музика, здатна зупинити мить',
                         'Мануеля де Фальї',
