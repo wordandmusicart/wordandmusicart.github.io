@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Desktop home scrolls one full-screen scene at a time; mobile and other pages scroll freely.
+/* Home scrolls one full-screen scene at a time on desktop and portrait mobile; landscape phones and other pages scroll freely.
  * SITE_URL=http://127.0.0.1:4175 node tools/test_home_snap.cjs
  */
 const assert = require('node:assert/strict');
@@ -32,13 +32,44 @@ const snapType = page => page.evaluate(() => getComputedStyle(document.documentE
       await page.waitForFunction(() => Math.abs(scrollY - (document.getElementById('contacts').getBoundingClientRect().top + scrollY)) <= 1, null, {timeout: 3000})
         .catch(async () => assert.fail(`#contacts should align to the top, got ${await page.evaluate(() => scrollY)}`));
     });
-    await test(`${route} mobile scrolls freely`, {width: 390, height: 844}, route, async page => {
+    await test(`${route} mobile portrait snaps slide by slide`, {width: 390, height: 844}, route, async page => {
+      assert.equal(await snapType(page), 'y mandatory');
+      const slides = await page.evaluate(() => [...document.querySelectorAll('.hero > .main, .hero > aside, .home-scene:not(.hero)')].map(s => {
+        const cs = getComputedStyle(s);
+        return {
+          id: s.id || s.tagName.toLowerCase(),
+          top: Math.round(s.getBoundingClientRect().top + scrollY),
+          height: Math.round(s.getBoundingClientRect().height),
+          align: cs.scrollSnapAlign,
+          stop: cs.scrollSnapStop,
+        };
+      }));
+      assert.equal(slides.length, 7);
+      for (const slide of slides) {
+        assert.equal(slide.align, 'start', `${slide.id} scrollSnapAlign`);
+        assert.equal(slide.stop, 'always', `${slide.id} scrollSnapStop`);
+        assert.ok(slide.height >= 844 && slide.height <= 846, `${slide.id} height ${slide.height} must fit 844px slide`);
+      }
+      for (const target of slides.slice(1, 3).map(s => s.top)) {
+        await page.keyboard.press('PageDown');
+        await page.waitForFunction(t => Math.abs(scrollY - t) <= 1, target, {timeout: 3000})
+          .catch(async () => assert.fail(`PageDown should land on ${target}, got ${await page.evaluate(() => scrollY)}`));
+        await page.waitForTimeout(700);
+        assert.ok(Math.abs(await page.evaluate(() => scrollY) - target) <= 1, `Mobile slide ${target} must stay aligned`);
+      }
+      await page.evaluate(() => { location.hash = '#contacts'; });
+      await page.waitForFunction(() => Math.abs(scrollY - (document.getElementById('contacts').getBoundingClientRect().top + scrollY)) <= 1, null, {timeout: 3000})
+        .catch(async () => assert.fail(`#contacts should align to the top, got ${await page.evaluate(() => scrollY)}`));
+    });
+  }
+  await test('/ short landscape phone scrolls freely', {width: 844, height: 390}, '/', async page => {
+    assert.equal(await snapType(page), 'none');
+  });
+  for (const [label, viewport] of [['desktop', {width: 1440, height: 900}], ['mobile', {width: 390, height: 844}]]) {
+    await test(`/artists.html ${label} scrolls freely`, viewport, '/artists.html', async page => {
       assert.equal(await snapType(page), 'none');
     });
   }
-  await test('/artists.html desktop scrolls freely', {width: 1440, height: 900}, '/artists.html', async page => {
-    assert.equal(await snapType(page), 'none');
-  });
   await browser.close();
   console.log(failed ? `Home snap: ${failed} failed` : 'Home snap: all passed');
   process.exit(failed ? 1 : 0);
