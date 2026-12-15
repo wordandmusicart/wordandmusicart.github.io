@@ -34,11 +34,14 @@ const mainSnapType = page => page.evaluate(() => getComputedStyle(document.query
         .catch(async () => assert.fail(`#contacts should align to the top, got ${await page.evaluate(() => scrollY)}`));
     });
     for (const vp of [{width: 375, height: 667}, {width: 390, height: 844}, {width: 412, height: 915}]) {
-      await test(`${route} mobile ${vp.width}x${vp.height} snaps cleanly with no bottom-menu overlap`, vp, route, async page => {
+      await test(`${route} mobile ${vp.width}x${vp.height} snaps cleanly with no pill overlap`, vp, route, async page => {
         assert.equal(await mainSnapType(page), 'y mandatory');
         const info = await page.evaluate(() => {
           const main = document.querySelector('body.home > main');
           const btn = document.querySelector('.menu-btn').getBoundingClientRect();
+          const logoEl = document.querySelector('.hdr > .logo');
+          const logo = logoEl.getBoundingClientRect();
+          const logoRadius = getComputedStyle(logoEl).borderTopLeftRadius;
           const slides = [...document.querySelectorAll('.hero > .main, .hero > aside, .home-scene:not(.hero)')].map(s => {
             const cs = getComputedStyle(s);
             const r = s.getBoundingClientRect();
@@ -54,12 +57,17 @@ const mainSnapType = page => page.evaluate(() => getComputedStyle(document.query
           return {
             docW: document.documentElement.scrollWidth,
             btn: {top: Math.round(btn.top), bottom: Math.round(btn.bottom), left: Math.round(btn.left), right: Math.round(btn.right)},
+            logo: {top: Math.round(logo.top), bottom: Math.round(logo.bottom), left: Math.round(logo.left), right: Math.round(logo.right), radius: logoRadius},
             slides,
           };
         });
         assert.ok(info.docW <= vp.width, `docW ${info.docW} <= ${vp.width}`);
         assert.equal(info.slides.length, 7);
         assert.ok(info.btn.bottom <= vp.height && info.btn.top >= vp.height - 80, `menu button ${JSON.stringify(info.btn)} pinned at bottom`);
+        assert.ok(info.logo.top >= 8 && info.logo.top <= 20, `top logo pill must float with space above: ${JSON.stringify(info.logo)}`);
+        assert.ok(info.logo.bottom <= 60, `top logo pill must stay compact (bottom<=60): ${JSON.stringify(info.logo)}`);
+        assert.equal(info.logo.radius, '999px', 'top logo pill must be rounded');
+        assert.ok(Math.abs((info.logo.left + info.logo.right) / 2 - vp.width / 2) <= 2, `top logo pill must be centered: ${JSON.stringify(info.logo)}`);
         for (let i = 0; i < info.slides.length; i++) {
           const slide = info.slides[i];
           assert.equal(slide.align, 'start', `${slide.id} scrollSnapAlign`);
@@ -72,18 +80,24 @@ const mainSnapType = page => page.evaluate(() => getComputedStyle(document.query
             const main = document.querySelector('body.home > main');
             const s = [...document.querySelectorAll('.hero > .main, .hero > aside, .home-scene:not(.hero)')][idx];
             const b = document.querySelector('.menu-btn').getBoundingClientRect();
+            const l = document.querySelector('.hdr > .logo').getBoundingClientRect();
             const hits = [];
+            const topHits = [];
             for (const el of s.querySelectorAll('a, button, h1, h2, p, .venue-caption, footer > div, footer nav')) {
               const r = el.getBoundingClientRect();
               if (r.width === 0 || r.height === 0) continue;
               if (r.right > b.left && r.left < b.right && r.bottom > b.top - 4 && r.top < b.bottom) {
                 hits.push(`${el.tagName}:${(el.innerText || '').trim().slice(0, 24)} bottom=${Math.round(r.bottom)} vs btnTop=${Math.round(b.top)}`);
               }
+              if (r.right > l.left && r.left < l.right && r.top < l.bottom + 4 && r.bottom > l.top) {
+                topHits.push(`${el.tagName}:${(el.innerText || '').trim().slice(0, 24)} top=${Math.round(r.top)} vs logoBottom=${Math.round(l.bottom)}`);
+              }
             }
-            return {scrollTop: Math.round(main.scrollTop), expectedTop: idx * Math.round(s.getBoundingClientRect().height), hits};
+            return {scrollTop: Math.round(main.scrollTop), expectedTop: idx * Math.round(s.getBoundingClientRect().height), hits, topHits};
           }, i);
           assert.ok(Math.abs(overlap.scrollTop - slide.top) <= 1, `${slide.id} scrollTop ${overlap.scrollTop} vs ${slide.top}`);
           assert.deepEqual(overlap.hits, [], `${slide.id} overlaps .menu-btn`);
+          assert.deepEqual(overlap.topHits, [], `${slide.id} overlaps top .logo pill`);
         }
         await page.locator('.menu-btn').click();
         await page.waitForTimeout(300);
