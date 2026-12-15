@@ -1227,6 +1227,21 @@
     "sources": [
       "concerts/new-year-fantasy-27122026.html#artists"
     ],
-    "portrait": null
+    "portrait": {
+      "src": "/assets/img/olena-molchanova.jpg",
+      "source": "Owner-supplied IMG_1411.HEIC (15 December 2026), composited on a custom minimalist Gallery Daylight background in Adobe Photoshop (BG — Gallery Daylight + BG Matte Wall Texture + BG Fine Grain); layered PSD and full-resolution sRGB JPEG (GPS removed) saved in 03 Вебсайт/01 Оригінали медіа/Портрети/Олена Молчанова.psd and Олена Молчанова.jpg, byte-identical JPEG in assets/img/olena-molchanova.jpg; circle crop computed per design-system §6 and separate 4:5 programme tile framing.",
+      "width": 4284,
+      "height": 5712,
+      "crop": {
+        "x": 1087,
+        "y": 1870,
+        "size": 2039
+      },
+      "programme_crop": [
+        398,
+        1350,
+        3488
+      ]
+    }
   }
 ]
