@@ -33,6 +33,7 @@ START = '2026-12-27T16:00:00+02:00'
 LANGS = (('', 'uk'), ('en/', 'en'))
 
 TITLE = {'uk': 'Новорічна Фантазія', 'en': 'New Year Fantasy'}
+SUBTITLE = {'uk': 'Чарівна мозаїка музичних історій', 'en': 'A magical mosaic of musical stories'}
 STATUS = {'uk': 'Скоро у продажу', 'en': 'Tickets coming soon'}
 VENUE = 'Tauvers Gallery International'
 STREET = {'uk': 'Ольгинська, 6', 'en': '6 Olhynska St'}
@@ -79,13 +80,17 @@ class December27Acceptance(unittest.TestCase):
                 with self.subTest(page=prefix + name):
                     self.assertEqual(next(doc.find('html')).attrs.get('lang'), lang)
                     self.assertEqual([normalized(n) for n in doc.find('h1')], [TITLE[lang]])
+                    hero = next(doc.find('section', 'c-hero'))
+                    subs = [normalized(p) for p in hero.find('p', 'sub')]
+                    self.assertEqual(subs, [SUBTITLE[lang]])
+                    about_ps = [normalized(p) for p in section(doc, 'about').find('p')]
+                    self.assertFalse(about_ps[0].startswith(SUBTITLE[lang]), 'Subtitle stays in hero under h1')
                     pairs = facts(doc)
                     labels = ('Дата', 'Час', 'Ціна') if lang == 'uk' else ('Date', 'Time', 'Price')
                     self.assertEqual(pairs[:3], [(labels[0], '27.12.2026'), (labels[1], '16:00'), (labels[2], PRICE)])
                     found = [label for label, _ in pairs]
                     for forbidden in ('Початок', 'Завершення', 'Start', 'End'):
                         self.assertNotIn(forbidden, found, 'No separate endpoints were supplied')
-                    hero = next(doc.find('section', 'c-hero'))
                     block = next(hero.find('dl', 'facts'))
                     self.assertIn('facts-ticketed', classes(block), 'Date · Time · Price summary row')
                     self.assertEqual([normalized(n) for n in block.find(cls='price-range')], [PRICE])

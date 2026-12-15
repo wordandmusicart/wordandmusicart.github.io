@@ -193,6 +193,28 @@ class OctoberRolloverAcceptance(unittest.TestCase):
         self.assertEqual(len(versions), 1, "UA/EN pages must use the same CSS revision")
         self.assertGreater(int(re.search(r"\?v=(\d+)$", versions.pop()).group(1)), 57)
 
+    def test_concert_pages_follow_hero_subtitle_and_past_tense_rules(self):
+        promo_phrases = (
+            "не зволікайте", "на вас чека", "подарують", "зустрінеться",
+            "перестане", "запрошуємо", "don’t wait", "don't wait",
+            "await you", "will present", "will truly cease", "we invite you",
+        )
+        for prefix in ("", "en/"):
+            for path in sorted((ROOT / prefix / "concerts").glob("*.html")):
+                relative = "concerts/" + path.name
+                with self.subTest(page=prefix + relative):
+                    doc = Document(path).root
+                    by_id = {n.attrs.get("id"): n for n in doc.find("section") if n.attrs.get("id")}
+                    about = by_id.get("about")
+                    if about is not None:
+                        hero = next(doc.find("section", "c-hero"))
+                        stray = [p for p in hero.find("p") if "sub" not in p.attrs.get("class", "").split()]
+                        self.assertEqual(stray, [], "Archival summary belongs inside #about, not in .c-hero")
+                        if relative != CURRENT:
+                            about_text = normalized(about).lower()
+                            for phrase in promo_phrases:
+                                self.assertNotIn(phrase, about_text, f"Archived concert copy must use past tense: {phrase}")
+
 
 if __name__ == "__main__":
     unittest.main()

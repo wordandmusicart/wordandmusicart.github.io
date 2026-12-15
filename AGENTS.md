@@ -99,10 +99,17 @@ change pass; if a test encodes an old owner decision, ask.
 - Past concerts have their own page `/concerts/<english-slug>.html` (+ EN)
   on the `concert.html` layout. Show only blocks that have content; an
   empty block (e.g. programme) is not shown.
-- Concert-page description sits at the top, under the facts, written about
-  the concert: «Концерт … відбувся <дата> в <місце>», past tense, no
-  «Запис концерту…». Nothing beside the video. The Відео page keeps the
-  full description.
+- Concert-page subtitle `<p class="sub tem">...</p>` sits directly under `<h1>`
+  inside `.c-hero .main` whenever the concert has a short theme/tagline (never
+  moved down into `#about`).
+- Archived concert pages that have `#about` put the archival sentence
+  «Концерт … відбувся <дата> в <місце>» as the **first paragraph of `#about`**
+  (never squeezed between `<dl class="facts">` and `.c-cta` inside `.c-hero`),
+  and every paragraph of `#about` and the concert copy is written in **past tense**
+  (no future/present promo phrasing like «представляє», «подарують», «не зволікайте!»,
+  «на вас чекають», «зустрінеться», «перестане»). Older 2023–2024 pages without
+  `#about` keep their past-tense summary in `.c-hero`. Nothing beside the video.
+  The Відео page keeps the full description.
 - Performers: see design-system §5 (main performers 4:5 tiles, students
   circles, host after students). Under a name only the role from
   `assets/artists.json`, identical on every page (artists, programmes,
