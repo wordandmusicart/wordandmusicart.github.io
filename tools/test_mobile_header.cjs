@@ -66,6 +66,25 @@ async function settledVisibility(page, visible) {
         assert.ok(Math.abs(result.current.center - result.alternate.center) <= 1, 'UA/EN text centres must align within 1px');
         assert.ok(result.alternate.width >= 44 && result.alternate.height >= 44,
           `Language tap area ${result.alternate.width.toFixed(1)} × ${result.alternate.height.toFixed(1)} must be at least 44 × 44px`);
+        for (const vp of [{width: 390, height: 844}, {width: 390, height: 667}]) {
+          await page.setViewportSize(vp);
+          await page.waitForTimeout(350);
+          const clearance = await page.evaluate(() => {
+            const nav = document.getElementById('nav');
+            const ticket = nav.querySelector('.mobile-ticket').getBoundingClientRect();
+            const btn = document.querySelector('.menu-btn').getBoundingClientRect();
+            return {
+              ticketBottom: Math.round(ticket.bottom),
+              btnTop: Math.round(btn.top),
+              overflowY: Math.round(nav.scrollHeight - nav.clientHeight),
+            };
+          });
+          assert.ok(clearance.ticketBottom <= clearance.btnTop - 20,
+            `${language} ${vp.width}x${vp.height}: ticket button (${clearance.ticketBottom}) must clear close pill (${clearance.btnTop}) by >=20px`);
+          assert.ok(clearance.overflowY <= 1,
+            `${language} ${vp.width}x${vp.height}: open drawer must not require scrolling (overflowY=${clearance.overflowY})`);
+        }
+        await page.setViewportSize({width: 390, height: 844});
       });
       await test(`${language}: the current menu row differs from the others by the accent colour only`, async page => {
         for (const leaf of ['concerts', 'artists', 'photo', 'video', 'team']) {
