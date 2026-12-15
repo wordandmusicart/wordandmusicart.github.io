@@ -85,6 +85,11 @@ class December27Acceptance(unittest.TestCase):
                     self.assertEqual(subs, [SUBTITLE[lang]])
                     about_ps = [normalized(p) for p in section(doc, 'about').find('p')]
                     self.assertFalse(about_ps[0].startswith(SUBTITLE[lang]), 'Subtitle stays in hero under h1')
+                    lead = {
+                        'uk': 'Новорічний концерт класичної музики в межах міжнародного проєкту word&music.',
+                        'en': 'A New Year classical music concert as part of the international word&music project.',
+                    }
+                    self.assertEqual(about_ps[0], lead[lang])
                     pairs = facts(doc)
                     labels = ('Дата', 'Час', 'Ціна') if lang == 'uk' else ('Date', 'Time', 'Price')
                     self.assertEqual(pairs[:3], [(labels[0], '27.12.2026'), (labels[1], '16:00'), (labels[2], PRICE)])
