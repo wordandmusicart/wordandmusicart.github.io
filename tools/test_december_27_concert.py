@@ -44,7 +44,7 @@ PERFORMERS = {
 }
 PERFORMERS['uk'].append(('Геннадій Таранюк', 'Художнє слово'))
 PERFORMERS['en'].append(('Hennadii Taraniuk', 'Spoken word'))
-WITHOUT_PHOTO = {'Каріна Мікаелян', 'Karina Mikaelian'}
+WITHOUT_PHOTO = set()
 PRICE = '300 ₴'  # owner, 15.12.2026; no ticket link yet, so no structured offer
 HOME_LINE = {
     'uk': 'Неділя, 16:00 · Tauvers Gallery International, вул. Ольгинська, 6',

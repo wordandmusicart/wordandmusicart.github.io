@@ -1211,7 +1211,22 @@
     "sources": [
       "concerts/new-year-fantasy-27122026.html#artists"
     ],
-    "portrait": null
+    "portrait": {
+      "src": "/assets/img/karina-mikaelian.jpg",
+      "source": "Owner-supplied IMG_1403.HEIC (15 December 2026), composited on custom Gallery Daylight background with subtle teeth whitening and owner Hue/Saturation adjustment in Adobe Photoshop; layered PSD and full-resolution sRGB JPEG (GPS removed) saved in 03 Вебсайт/01 Оригінали медіа/Портрети/Каріна Мікаелян.psd and Каріна Мікаелян.jpg, byte-identical JPEG in assets/img/karina-mikaelian.jpg; circle crop computed per design-system §6 and separate 4:5 programme tile framing.",
+      "width": 4284,
+      "height": 5712,
+      "crop": {
+        "x": 984,
+        "y": 1647,
+        "size": 2421
+      },
+      "programme_crop": [
+        520,
+        1400,
+        3340
+      ]
+    }
   },
   {
     "id": "olena-molchanova",
