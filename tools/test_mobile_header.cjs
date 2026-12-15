@@ -17,9 +17,13 @@ async function settleScroll(page, y) {
 async function settledVisibility(page, visible) {
   await page.waitForFunction(expected => {
     const header = document.querySelector('.hdr');
-    const rect = header.getBoundingClientRect();
-    const opacity = Number(getComputedStyle(header).opacity);
-    return expected ? !header.inert && rect.top >= 0 && opacity >= 0.99 : header.inert && rect.bottom <= 0 && opacity <= 0.01;
+    const logo = header.querySelector(':scope > .logo');
+    const btn = header.querySelector('.menu-btn');
+    const rect = logo.getBoundingClientRect();
+    const opacity = Number(getComputedStyle(logo).opacity);
+    const btnRect = btn.getBoundingClientRect();
+    const btnOk = !header.inert && !btn.inert && btnRect.width > 0 && btnRect.bottom <= innerHeight;
+    return btnOk && (expected ? !logo.inert && rect.top >= 0 && opacity >= 0.99 : logo.inert && rect.bottom <= 0 && opacity <= 0.01);
   }, visible, {timeout: 2500});
 }
 
@@ -93,15 +97,17 @@ async function settledVisibility(page, visible) {
         await settledVisibility(page, false);
         for (const y of [592, 600, 608, 600]) {
           await settleScroll(page, y);
-          assert.equal(await page.locator('.hdr').evaluate(header => header.inert), true,
-            `Hidden header must not toggle for direction noise at y=${y}`);
+          assert.equal(await page.locator('.hdr > .logo').evaluate(logo => logo.inert), true,
+            `Hidden top bar must not toggle for direction noise at y=${y}`);
+          assert.equal(await page.locator('.menu-btn').evaluate(btn => btn.inert), false,
+            `Bottom menu button stays interactive at y=${y}`);
         }
         await settleScroll(page, 568);
         await settledVisibility(page, true);
         for (const y of [576, 568, 560, 568]) {
           await settleScroll(page, y);
-          assert.equal(await page.locator('.hdr').evaluate(header => header.inert), false,
-            `Visible header must not toggle for direction noise at y=${y}`);
+          assert.equal(await page.locator('.hdr > .logo').evaluate(logo => logo.inert), false,
+            `Visible top bar must not toggle for direction noise at y=${y}`);
         }
       });
     }
@@ -110,7 +116,7 @@ async function settledVisibility(page, visible) {
       await page.goto(BASE + '/concerts.html');
       for (const y of [600, 560]) {
         await settleScroll(page, y);
-        const durations = await page.locator('.hdr').evaluate(header => getComputedStyle(header).transitionDuration.split(',').map(value => parseFloat(value)));
+        const durations = await page.locator('.hdr > .logo').evaluate(logo => getComputedStyle(logo).transitionDuration.split(',').map(value => parseFloat(value)));
         assert.ok(durations.every(duration => duration === 0), `Reduced-motion transition durations: ${durations}`);
         await settledVisibility(page, y === 560);
       }

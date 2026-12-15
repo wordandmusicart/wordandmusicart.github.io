@@ -6,13 +6,22 @@ const assert = require('node:assert/strict');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/rusanivsky/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const BASE = process.env.SITE_URL || 'http://127.0.0.1:4175';
 const visible = page => page.evaluate(() => {
-  const h = document.querySelector('.hdr'), r = h.getBoundingClientRect();
-  return !h.classList.contains('is-hidden') && !h.inert && r.top >= 0 && Number(getComputedStyle(h).opacity) > 0.99;
+  const h = document.querySelector('.hdr');
+  if (innerWidth > 1100) {
+    const r = h.getBoundingClientRect();
+    return !h.classList.contains('is-hidden') && !h.inert && r.top >= 0 && Number(getComputedStyle(h).opacity) > 0.99;
+  }
+  const logo = h.querySelector(':scope > .logo'), r = logo.getBoundingClientRect();
+  return !h.classList.contains('is-hidden') && !logo.inert && r.top >= 0 && Number(getComputedStyle(logo).opacity) > 0.99;
 });
 async function scrollDown(page) {
-  // Instant scroll steps; the home page's scroll snap settles on a scene.
+  // Instant scroll steps; on portrait mobile home <main> owns scroll.
   for (let y = 300; y <= 2100; y += 300) {
-    await page.evaluate(t => window.scrollTo({top: t, behavior: 'instant'}), y);
+    await page.evaluate(t => {
+      const m = document.querySelector('body.home > main');
+      if (m && getComputedStyle(m).overflowY === 'auto') m.scrollTo({top: t, behavior: 'instant'});
+      else window.scrollTo({top: t, behavior: 'instant'});
+    }, y);
     await page.waitForTimeout(120);
   }
   await page.waitForTimeout(600);

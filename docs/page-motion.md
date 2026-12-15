@@ -25,13 +25,16 @@ widths (>1100px) the header no longer steps aside while scrolling (owner
 request). Other pages and the mobile/tablet header keep the direction-aware
 behaviour. `tools/test_desktop_header.cjs` (CI) covers both.
 
-Mobile home scenes & header — 15 December 2026: per owner request, extended
-slide-by-slide native vertical scroll snap (`100svh` per slide, splitting
-`.hero > .main` and `.hero > aside` cleanly into two portrait slides via CSS)
-and the pinned floating header to portrait mobile home viewports (`<=900px`
-wide and `>=500px` tall). Short landscape phones (`<500px` tall) and all other
-pages keep free scrolling and the direction-aware header. `tools/test_home_snap.cjs`,
-`tools/test_desktop_header.cjs`, and `tools/test_mobile_header.cjs` cover both.
+Mobile home scenes & bottom floating menu — 15 December 2026: on portrait mobile
+home viewports (`<=900px` wide and `>=500px` tall), `body.home > main` is a
+dedicated `100dvh` native vertical scroll-snap container (`scroll-snap-type: y mandatory`,
+`scroll-snap-stop: always`) splitting `.hero > .main` and `.hero > aside` cleanly into
+two `100dvh` slides (7 slides total) so Chrome/Safari URL-bar resizing never breaks slide
+snap or causes peeking. On mobile/tablet (`<=1100px`), `.hdr` pairs a slim top logo bar
+with a fixed bottom-centered floating glass pill `.menu-btn` (`Меню`/`Закрити`, EN `Menu`/`Close`)
+and bottom-sheet drawer `#nav`; `--menu-room` guarantees zero overlap between `.menu-btn`
+and page content or footer. `tools/test_home_snap.cjs`, `tools/test_desktop_header.cjs`, and
+`tools/test_mobile_header.cjs` verify all three breakpoints (`375×667`, `390×844`, `412×915`) and desktop.
 
 ## Stable loading — 7 October 2026
 
