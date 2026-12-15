@@ -5,8 +5,8 @@
   const nav = header.querySelector('#nav');
   const button = header.querySelector('.menu-btn');
   const mobile = matchMedia('(max-width:1100px)');
-  // The desktop home page keeps its header in place (owner request, 3 Oct 2026).
-  const pinned = () => !mobile.matches && document.body.classList.contains('home');
+  // The home page keeps its header in place on desktop and portrait mobile slides (owner requests, 3 Oct & 15 Dec 2026).
+  const pinned = () => document.body.classList.contains('home') && (!mobile.matches || innerHeight >= 500);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const subnav = document.querySelector('.subnav');
   const stickyBuy = document.querySelector('.sticky-buy');
@@ -114,7 +114,7 @@
   header.addEventListener('focusin', () => showHeader(true));
   window.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
   window.addEventListener('pageshow', () => { lastY = Math.max(0, scrollY); showHeader(true); updateSubnav(); updateStickyBuy(); });
-  window.addEventListener('resize', () => { updateSubnav(); updateStickyBuy(); });
+  window.addEventListener('resize', () => { if (pinned()) showHeader(true); updateSubnav(); updateStickyBuy(); });
   mobile.addEventListener('change', () => { setMenu(false); updateNavInert(); if (pinned()) showHeader(true); });
   showHeader(true);
   updateSubnav();

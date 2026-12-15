@@ -39,7 +39,7 @@ async function settledVisibility(page, visible) {
     } finally { await context.close(); }
   }
   try {
-    for (const [language, route] of [['UA', '/'], ['EN', '/en/']]) {
+    for (const [language, route, scrollRoute] of [['UA', '/', '/concerts.html'], ['EN', '/en/', '/en/concerts.html']]) {
       await test(`${language}: mobile language labels align and link has 44px tap target`, async page => {
         await page.goto(BASE + route);
         await page.locator('.menu-btn').click();
@@ -88,7 +88,7 @@ async function settledVisibility(page, visible) {
         }
       });
       await test(`${language}: header ignores ±8px noise and returns after sustained 32px upward scroll`, async page => {
-        await page.goto(BASE + route);
+        await page.goto(BASE + scrollRoute);
         await settleScroll(page, 600);
         await settledVisibility(page, false);
         for (const y of [592, 600, 608, 600]) {
@@ -107,7 +107,7 @@ async function settledVisibility(page, visible) {
     }
     await test('Reduced motion removes header hide/show transitions', async page => {
       await page.emulateMedia({reducedMotion: 'reduce'});
-      await page.goto(BASE + '/');
+      await page.goto(BASE + '/concerts.html');
       for (const y of [600, 560]) {
         await settleScroll(page, y);
         const durations = await page.locator('.hdr').evaluate(header => getComputedStyle(header).transitionDuration.split(',').map(value => parseFloat(value)));

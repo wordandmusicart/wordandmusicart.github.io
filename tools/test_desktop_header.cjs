@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-/* The desktop home header stays visible while scrolling; other pages and
- * mobile keep the direction-aware header.
+/* The home header stays visible while scrolling on desktop and portrait mobile slides; other pages keep the direction-aware header.
  * SITE_URL=http://127.0.0.1:4175 node tools/test_desktop_header.cjs
  */
 const assert = require('node:assert/strict');
@@ -22,8 +21,8 @@ async function scrollDown(page) {
   const browser = await chromium.launch();
   let failed = 0;
   const cases = [];
-  for (const route of ['/', '/en/']) for (const [width, expected] of [[1440, true], [1280, true], [390, false]]) cases.push([route, width, expected]);
-  for (const route of ['/concerts/on-the-wings-of-love.html', '/en/artists.html']) cases.push([route, 1440, false]);
+  for (const route of ['/', '/en/']) for (const [width, expected] of [[1440, true], [1280, true], [390, true]]) cases.push([route, width, expected]);
+  for (const route of ['/concerts/on-the-wings-of-love.html', '/en/artists.html']) for (const width of [1440, 390]) cases.push([route, width, false]);
   for (const [route, width, expected] of cases) {
     {
       const context = await browser.newContext({viewport: {width, height: 900}, userAgent: 'WordMusicAcceptanceBot'});

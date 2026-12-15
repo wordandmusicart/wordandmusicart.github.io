@@ -25,6 +25,14 @@ widths (>1100px) the header no longer steps aside while scrolling (owner
 request). Other pages and the mobile/tablet header keep the direction-aware
 behaviour. `tools/test_desktop_header.cjs` (CI) covers both.
 
+Mobile home scenes & header — 15 December 2026: per owner request, extended
+slide-by-slide native vertical scroll snap (`100svh` per slide, splitting
+`.hero > .main` and `.hero > aside` cleanly into two portrait slides via CSS)
+and the pinned floating header to portrait mobile home viewports (`<=900px`
+wide and `>=500px` tall). Short landscape phones (`<500px` tall) and all other
+pages keep free scrolling and the direction-aware header. `tools/test_home_snap.cjs`,
+`tools/test_desktop_header.cjs`, and `tools/test_mobile_header.cjs` cover both.
+
 ## Stable loading — 7 October 2026
 
 Owner correction: remove duplicate animations and jitter, especially during load.
