@@ -2,8 +2,8 @@
 
 «Новорічна Фантазія» / "New Year Fantasy", 27.12.2026, 15:00 (start only, no
 end time), Tauvers Gallery International, Kyiv, 6 Olhynska St, price 300 ₴
-(owner, 15.12.2026). Poster (4:5 night + light) and 16:9 night banner artwork
-are supplied; no programme and no Eventmate sale yet: status «Скоро у продажу» /
+(owner, 15.12.2026). Poster (4:5 night + light) and 16:9 (night + light) banner
+artwork are supplied; no programme and no Eventmate sale yet: status «Скоро у продажу» /
 "Tickets coming soon", grey placeholders only for performers without a photo.
 All six performers in one featured group (owner, 15.12.2026): the five
 musicians, then Геннадій Таранюк (spoken word). While no sale is open, the
@@ -55,6 +55,7 @@ LISTING_TIME = {'uk': 'Нд · 15:00', 'en': 'Sun · 15:00'}
 POSTER_NIGHT = '/assets/img/new-year-fantasy-27122026-poster-night.jpg'
 POSTER_LIGHT = '/assets/img/new-year-fantasy-27122026-poster-light.jpg'
 BANNER_NIGHT = '/assets/img/new-year-fantasy-27122026-banner-night.jpg'
+BANNER_LIGHT = '/assets/img/new-year-fantasy-27122026-banner-light.jpg'
 POSTER_OG_RE = re.compile(
     r'^https://wordandmusic\.art/assets/img/new-year-fantasy-27122026-poster-night\.jpg(?:\?v=[\w.-]+)?$'
 )
@@ -231,19 +232,22 @@ class December27Acceptance(unittest.TestCase):
                 self.assertNotIn('poster-placeholder', classes(banners[0]))
                 self.assertEqual(list(aside.find(cls='poster-placeholder')), [])
                 self.assertEqual(banners[0].attrs.get('href'), '/' + prefix + SLUG)
-                for source in banners[0].find('source'):
-                    self.assertNotIn('banner-light', source.attrs.get('srcset', ''))
-                    self.assertIn('new-year-fantasy-27122026-banner-night', source.attrs.get('srcset', ''))
-                banner_imgs = list(banners[0].find('img'))
+                banner_pics = list(banners[0].find('picture'))
+                self.assertEqual(len(banner_pics), 1)
+                sources = list(banner_pics[0].find('source'))
+                self.assertEqual(len(sources), 1)
+                self.assertEqual(sources[0].attrs.get('media'), '(prefers-color-scheme: dark)')
+                self.assertIn('new-year-fantasy-27122026-banner-light', sources[0].attrs.get('srcset', ''))
+                banner_imgs = list(banner_pics[0].find('img'))
                 self.assertEqual(len(banner_imgs), 1)
                 banner_img = banner_imgs[0]
                 self.assertEqual(urlsplit(banner_img.attrs.get('src', '')).path, BANNER_NIGHT)
                 if 'srcset' in banner_img.attrs:
                     self.assertIn('new-year-fantasy-27122026-banner-night', banner_img.attrs['srcset'])
-                    self.assertNotIn('banner-light', banner_img.attrs['srcset'])
                 self.assertEqual((banner_img.attrs.get('width'), banner_img.attrs.get('height')), ('1920', '1080'))
                 self.assertTrue(banner_img.attrs.get('alt', '').strip())
                 self.assertTrue((ROOT / BANNER_NIGHT.lstrip('/')).is_file())
+                self.assertTrue((ROOT / BANNER_LIGHT.lstrip('/')).is_file())
                 self.assertEqual([normalized(n) for n in aside.find(cls='d')], ['27.12'])
                 titles = list(aside.find('a', cls='t'))
                 self.assertEqual([(a.attrs.get('href'), normalized(a)) for a in titles], [('/' + prefix + SLUG, TITLE[lang])])
