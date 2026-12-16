@@ -163,20 +163,20 @@ async function settledVisibility(page, visible) {
       await page.goto(BASE + '/concerts.html');
       const atTop = await page.evaluate(() => ({
         scrolled: document.querySelector('.hdr').classList.contains('is-scrolled'),
-        bg: getComputedStyle(document.querySelector('.hdr > .logo')).backgroundColor,
+        pillOpacity: Number(getComputedStyle(document.querySelector('.hdr > .logo'), '::before').opacity),
       }));
       assert.equal(atTop.scrolled, false, 'Inner page starts without is-scrolled pill at scrollY=0');
-      assert.equal(atTop.bg, 'rgba(0, 0, 0, 0)', 'Inner page top logo has transparent background at scrollY=0');
+      assert.equal(atTop.pillOpacity, 0, 'Inner page top logo pill starts invisible at scrollY=0');
       await settleScroll(page, 120);
       await page.waitForTimeout(350);
       const afterScroll = await page.evaluate(() => ({
         scrolled: document.querySelector('.hdr').classList.contains('is-scrolled'),
         hidden: document.querySelector('.hdr').classList.contains('is-hidden'),
-        bg: getComputedStyle(document.querySelector('.hdr > .logo')).backgroundColor,
+        pillOpacity: Number(getComputedStyle(document.querySelector('.hdr > .logo'), '::before').opacity),
       }));
       assert.equal(afterScroll.scrolled, true, 'Scrolling adds is-scrolled pill on inner page');
       assert.equal(afterScroll.hidden, false, 'Logo stays visible at scrollY=120 before hide threshold');
-      assert.notEqual(afterScroll.bg, 'rgba(0, 0, 0, 0)', 'Scrolled inner page logo shows glass pill');
+      assert.ok(afterScroll.pillOpacity >= 0.99, 'Scrolled inner page logo smoothly fades in glass pill');
     });
     await test('Reduced motion removes header hide/show transitions', async page => {
       await page.emulateMedia({reducedMotion: 'reduce'});
