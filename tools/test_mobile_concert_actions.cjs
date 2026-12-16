@@ -114,6 +114,7 @@ async function scroll(page, fraction) {
             });
             assert.equal(barState.barBg, barState.hot, 'Unified sticky ticket bar must use --hot background without dark backing');
             assert.ok(Math.abs(barState.barLeft - barState.btnLeft) <= 1, 'Menu pill aligns with left edge of unified ticket pill');
+            assert.equal(barState.barHeight, 52, 'Bottom ticket pill matches upper pill height (52px)');
             assert.ok(Math.abs(barState.barHeight - barState.btnHeight) <= 1, 'Menu pill and ticket pill share the same height');
             assert.ok(Math.abs(barState.barBottom - barState.btnBottom) <= 1, 'Menu pill and ticket pill share the same bottom edge');
             assert.ok(barState.logoHidden, 'Header logo stays hidden while concert subnav is pinned at top');

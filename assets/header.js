@@ -69,7 +69,7 @@
   function subnavPinnedAtTop() {
     if (!subnav || !mobile.matches) return false;
     const rect = subnav.getBoundingClientRect();
-    return rect.bottom > 0 && rect.top <= 78;
+    return rect.bottom > 0 && rect.top <= 80;
   }
 
   function updateHeaderScrolled(y) {
@@ -133,17 +133,16 @@
     const delta = y - lastY;
     const hideThreshold = mobile.matches ? 420 : 220;
     updateHeaderScrolled(y);
-    const subnavPinned = subnavPinnedAtTop();
-    if (subnavPinned && !menuOpen && !header.contains(document.activeElement)) {
-      showHeader(false);
+    if (subnav && mobile.matches) {
+      // On concert pages, hide and restore the logo at the exact same point where .subnav docks/undocks at the top.
+      const subnavPinned = subnavPinnedAtTop();
+      showHeader(menuOpen || header.contains(document.activeElement) || !subnavPinned);
       direction = 0;
       travel = 0;
-    } else if (wasSubnavPinned && !subnavPinned) {
-      showHeader(true);
-      direction = 0;
-      travel = 0;
+      wasSubnavPinned = subnavPinned;
     } else if (pinned() || y <= hideThreshold || menuOpen || header.contains(document.activeElement)) {
       showHeader(true);
+      if (y <= hideThreshold || menuOpen) { direction = 0; travel = 0; }
     } else if (delta) {
       const nextDirection = Math.sign(delta);
       if (nextDirection !== direction) { direction = nextDirection; travel = 0; }
@@ -151,8 +150,6 @@
       // Ignore small touch corrections and scroll bounce before reversing visibility.
       if (travel >= 24) showHeader(direction < 0);
     }
-    if (y <= hideThreshold || menuOpen) { direction = 0; travel = 0; }
-    wasSubnavPinned = subnavPinned;
     lastY = y;
     updateSubnav();
     updateStickyBuy();
