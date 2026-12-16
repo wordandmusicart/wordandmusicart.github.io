@@ -130,26 +130,53 @@ async function settledVisibility(page, visible) {
         }
       });
     }
-    await test('Header logo size matches homepage across inner pages on mobile and desktop', async page => {
+    await test('Header logo size and position match homepage across inner pages, and pill fades in on scroll', async page => {
       for (const vp of [{width: 390, height: 844}, {width: 1440, height: 900}]) {
         await page.setViewportSize(vp);
         await page.goto(BASE + '/');
-        const homeHeight = await page.locator('.hdr .logo .logo-light, .hdr .logo .logo-dark').evaluateAll(imgs => {
+        const homeLogo = await page.locator('.hdr .logo .logo-light, .hdr .logo .logo-dark').evaluateAll(imgs => {
           const visible = imgs.find(img => getComputedStyle(img).display !== 'none');
-          return visible ? visible.getBoundingClientRect().height : 0;
+          if (!visible) return null;
+          const r = visible.getBoundingClientRect();
+          return {height: r.height, top: r.top, cx: r.left + r.width / 2};
         });
-        assert.ok(homeHeight > 0, `Home logo must be visible at ${vp.width}px`);
+        assert.ok(homeLogo && homeLogo.height > 0, `Home logo must be visible at ${vp.width}px`);
         for (const inner of ['/concerts.html', '/concerts/new-year-fantasy-27122026.html', '/artists.html', '/en/concerts.html']) {
           await page.goto(BASE + inner);
-          const innerHeight = await page.locator('.hdr .logo .logo-light, .hdr .logo .logo-dark').evaluateAll(imgs => {
+          const innerLogo = await page.locator('.hdr .logo .logo-light, .hdr .logo .logo-dark').evaluateAll(imgs => {
             const visible = imgs.find(img => getComputedStyle(img).display !== 'none');
-            return visible ? visible.getBoundingClientRect().height : 0;
+            if (!visible) return null;
+            const r = visible.getBoundingClientRect();
+            return {height: r.height, top: r.top, cx: r.left + r.width / 2};
           });
-          assert.ok(Math.abs(innerHeight - homeHeight) <= 0.5,
-            `${inner} at ${vp.width}px: header logo height ${innerHeight}px must match home ${homeHeight}px`);
+          assert.ok(Math.abs(innerLogo.height - homeLogo.height) <= 0.5,
+            `${inner} at ${vp.width}px: header logo height ${innerLogo.height}px must match home ${homeLogo.height}px`);
+          if (vp.width <= 1100) {
+            assert.ok(Math.abs(innerLogo.top - homeLogo.top) <= 0.5,
+              `${inner} at ${vp.width}px: header logo top ${innerLogo.top}px must match home ${homeLogo.top}px`);
+            assert.ok(Math.abs(innerLogo.cx - homeLogo.cx) <= 1,
+              `${inner} at ${vp.width}px: header logo centerX ${innerLogo.cx}px must match home ${homeLogo.cx}px`);
+          }
         }
       }
       await page.setViewportSize({width: 390, height: 844});
+      await page.goto(BASE + '/concerts.html');
+      const atTop = await page.evaluate(() => ({
+        scrolled: document.querySelector('.hdr').classList.contains('is-scrolled'),
+        bg: getComputedStyle(document.querySelector('.hdr > .logo')).backgroundColor,
+      }));
+      assert.equal(atTop.scrolled, false, 'Inner page starts without is-scrolled pill at scrollY=0');
+      assert.equal(atTop.bg, 'rgba(0, 0, 0, 0)', 'Inner page top logo has transparent background at scrollY=0');
+      await settleScroll(page, 120);
+      await page.waitForTimeout(350);
+      const afterScroll = await page.evaluate(() => ({
+        scrolled: document.querySelector('.hdr').classList.contains('is-scrolled'),
+        hidden: document.querySelector('.hdr').classList.contains('is-hidden'),
+        bg: getComputedStyle(document.querySelector('.hdr > .logo')).backgroundColor,
+      }));
+      assert.equal(afterScroll.scrolled, true, 'Scrolling adds is-scrolled pill on inner page');
+      assert.equal(afterScroll.hidden, false, 'Logo stays visible at scrollY=120 before hide threshold');
+      assert.notEqual(afterScroll.bg, 'rgba(0, 0, 0, 0)', 'Scrolled inner page logo shows glass pill');
     });
     await test('Reduced motion removes header hide/show transitions', async page => {
       await page.emulateMedia({reducedMotion: 'reduce'});

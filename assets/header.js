@@ -69,7 +69,11 @@
   function subnavPinnedAtTop() {
     if (!subnav || !mobile.matches) return false;
     const rect = subnav.getBoundingClientRect();
-    return rect.bottom > 0 && rect.top <= 84;
+    return rect.bottom > 0 && rect.top <= 78;
+  }
+
+  function updateHeaderScrolled(y) {
+    header.classList.toggle('is-scrolled', y > 12);
   }
 
   function updateStickyBuy() {
@@ -127,6 +131,8 @@
     frame = 0;
     const y = Math.min(Math.max(0, window.scrollY), Math.max(0, document.documentElement.scrollHeight - innerHeight));
     const delta = y - lastY;
+    const hideThreshold = mobile.matches ? 420 : 220;
+    updateHeaderScrolled(y);
     const subnavPinned = subnavPinnedAtTop();
     if (subnavPinned && !menuOpen && !header.contains(document.activeElement)) {
       showHeader(false);
@@ -136,7 +142,7 @@
       showHeader(true);
       direction = 0;
       travel = 0;
-    } else if (pinned() || y <= 220 || menuOpen || header.contains(document.activeElement)) {
+    } else if (pinned() || y <= hideThreshold || menuOpen || header.contains(document.activeElement)) {
       showHeader(true);
     } else if (delta) {
       const nextDirection = Math.sign(delta);
@@ -145,7 +151,7 @@
       // Ignore small touch corrections and scroll bounce before reversing visibility.
       if (travel >= 24) showHeader(direction < 0);
     }
-    if (y <= 220 || menuOpen) { direction = 0; travel = 0; }
+    if (y <= hideThreshold || menuOpen) { direction = 0; travel = 0; }
     wasSubnavPinned = subnavPinned;
     lastY = y;
     updateSubnav();
@@ -195,9 +201,10 @@
   header.addEventListener('focusin', () => showHeader(true));
   window.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
   homeMain?.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
-  window.addEventListener('pageshow', () => { lastY = Math.max(0, scrollY); wasSubnavPinned = subnavPinnedAtTop(); showHeader(!wasSubnavPinned); updateSubnav(); updateStickyBuy(); updateLogoContrast(); });
-  window.addEventListener('resize', () => { wasSubnavPinned = subnavPinnedAtTop(); if (wasSubnavPinned && !menuOpen) showHeader(false); else if (pinned()) showHeader(true); updateSubnav(); updateStickyBuy(); updateLogoContrast(); });
-  mobile.addEventListener('change', () => { setMenu(false); updateNavInert(); wasSubnavPinned = subnavPinnedAtTop(); if (wasSubnavPinned) showHeader(false); else if (pinned()) showHeader(true); updateLogoContrast(); });
+  window.addEventListener('pageshow', () => { lastY = Math.max(0, scrollY); updateHeaderScrolled(lastY); wasSubnavPinned = subnavPinnedAtTop(); showHeader(!wasSubnavPinned); updateSubnav(); updateStickyBuy(); updateLogoContrast(); });
+  window.addEventListener('resize', () => { updateHeaderScrolled(Math.max(0, scrollY)); wasSubnavPinned = subnavPinnedAtTop(); if (wasSubnavPinned && !menuOpen) showHeader(false); else if (pinned()) showHeader(true); updateSubnav(); updateStickyBuy(); updateLogoContrast(); });
+  mobile.addEventListener('change', () => { setMenu(false); updateNavInert(); updateHeaderScrolled(Math.max(0, scrollY)); wasSubnavPinned = subnavPinnedAtTop(); if (wasSubnavPinned) showHeader(false); else if (pinned()) showHeader(true); updateLogoContrast(); });
+  updateHeaderScrolled(lastY);
   wasSubnavPinned = subnavPinnedAtTop();
   showHeader(!wasSubnavPinned);
   updateSubnav();
