@@ -17,8 +17,9 @@ const VIVRE = 'concerts/vivre-aimer-rever.html';
 const TICKET = 'https://eventmate.app/events/share/na-krilah-kohanna-koncert-vokalnoi-muziki';
 const WINGS24 = 'concerts/on-the-wings-of-love-24102026.html';
 const TICKET24 = TICKET + '-v-budinku-vcenih';
-// Announced 14.12.2026; concert.html is its alias. Poster supplied; no sale or programme yet.
+// Announced 14.12.2026; concert.html is its alias. Eventmate ticket sale opened 16.12.2026.
 const CURRENT = 'concerts/new-year-fantasy-27122026.html';
+const CURRENT_TICKET = 'https://eventmate.app/events/share/koncert-klasicnoi-muziki-novoricna-fantazia';
 const programmeRoutes = ['/concert.html', '/en/concert.html', ...['concerts', 'en/concerts'].flatMap(directory =>
   fs.readdirSync(path.join(ROOT, directory)).filter(file => file.endsWith('.html')).map(file => '/' + directory + '/' + file))];
 
@@ -74,13 +75,29 @@ async function scroll(page, fraction) {
     }
     for (const prefix of ['', 'en/']) for (const route of ['concert.html', CURRENT]) {
       for (const width of [320, 390, 900, 1440]) {
-        await test(`${prefix + route} announced concert without sale shows supplied 4:5 poster and no sale actions at ${width}px`, width, async page => {
+        await test(`${prefix + route} December 27 concert has confirmed ticket offer and supplied 4:5 poster at ${width}px`, width, async page => {
           await open(page, '/' + prefix + route);
-          assert.equal(await page.locator('.sticky-buy').count(), 0);
-          assert.equal(await page.locator('.subnav .r').count(), 0);
-          assert.equal(await page.locator('main a[href*="eventmate.app"]').count(), 0);
+          const expectedTicket = CURRENT_TICKET + '?locale=' + (prefix ? 'en' : 'uk');
+          const buy = page.locator('.c-hero .c-cta a[href*="eventmate.app"]');
+          assert.equal(await buy.count(), 1);
+          assert.equal(await buy.getAttribute('href'), expectedTicket);
+          assert.ok(await buy.isVisible());
+          const sticky = page.locator('.sticky-buy');
+          assert.equal(await sticky.count(), 1);
+          assert.equal(await sticky.locator('a').getAttribute('href'), expectedTicket);
+          if (width <= 900) {
+            assert.equal(await sticky.evaluate(n => getComputedStyle(n).opacity), '0', 'Mobile sticky bar starts hidden while hero CTA is visible');
+            await scroll(page, 0.5);
+            assert.ok(await sticky.isVisible(), 'Mobile sticky ticket bar must be visible after scrolling past hero CTA');
+            assert.equal(await sticky.evaluate(n => getComputedStyle(n).opacity), '1');
+            await scroll(page, 0);
+          } else {
+            assert.ok(!(await sticky.isVisible()), 'Desktop hides mobile sticky ticket bar');
+            assert.equal(await page.locator('.subnav .r a').getAttribute('href'), expectedTicket);
+            assert.ok(await page.locator('.subnav .r a').isVisible(), 'Desktop subnav CTA must be visible');
+          }
           assert.equal(await page.locator('.status').count(), 1);
-          assert.equal(await page.locator('.crumbs .status.status-pending').count(), 1);
+          assert.equal(await page.locator('.status-pending').count(), 0);
           assert.equal(await page.locator('.c-hero .poster.poster-placeholder').count(), 0);
           assert.equal(await page.locator('.c-hero .poster img').count(), 1);
           const poster = await page.locator('.c-hero .poster img').boundingBox();
@@ -94,10 +111,6 @@ async function scroll(page, fraction) {
             await link.click();
             assert.equal(new URL(page.url()).hash, '#' + identity);
             assert.ok(await page.locator('#' + identity).isVisible());
-          }
-          for (const fraction of [0, 0.5, 1]) {
-            await scroll(page, fraction);
-            assert.equal(await page.locator('.sticky-buy').count(), 0);
           }
         });
       }

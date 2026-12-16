@@ -39,7 +39,8 @@ class StarsTicketMetadataAcceptance(unittest.TestCase):
                 detail = f'/{prefix}concerts/towards-the-stars-29112026.html'
                 archive = next(s for s in concerts.find('section') if s.attrs.get('id') == 'archive')
                 self.assertIn(detail, links(archive))
-                self.assertEqual([href for href in links(concerts) if 'eventmate.app/events/' in href], [])
+                self.assertFalse([href for href in links(concerts) if href.split('?')[0] == TICKET],
+                                 'Archived November 29 ticket link must not appear on listing')
 
 
 if __name__ == '__main__':

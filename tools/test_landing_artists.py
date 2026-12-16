@@ -19,9 +19,12 @@ ANNOUNCED_CONCERTS = {"on-the-wings-of-love-24102026.html", "towards-the-stars-2
 # Owner decision 14.12.2026: while the current concert has no Eventmate sale,
 # the header «Квитки»/«Tickets» opens the word&music Eventmate profile.
 TICKETS_PROFILE = "https://eventmate.app/users/share/wordmusic"
-# Pages that announce the current concert and may show «Скоро у продажу».
-PENDING_STATUS_PAGES = {prefix + name for prefix in ("", "en/")
-                        for name in ("concert.html", "concerts.html", "concerts/" + CURRENT_CONCERT)}
+# Eventmate sale for the current 27.12.2026 concert (owner, 16.12.2026).
+CURRENT_TICKET = "https://eventmate.app/events/share/koncert-klasicnoi-muziki-novoricna-fantazia"
+ACTIVE_TICKET_PAGES = {prefix + name for prefix in ("", "en/")
+                       for name in ("index.html", "concerts.html", "concert.html", "concerts/" + CURRENT_CONCERT)}
+ACTIVE_CONCERT_PAGES = {prefix + name for prefix in ("", "en/")
+                        for name in ("concert.html", "concerts/" + CURRENT_CONCERT)}
 CONCERT_ALIASES = {"on-the-wings-of-love-25102026.html"}
 CONCERT_ONLY_ARTISTS = {"miao-xinyue", "den-yatsziuen", "anna-bielanova", "taras-kapran", "nykyta-naumov"}
 DIRECTORY_GROUPS = (("vocal", "voices"), ("music", "musicians"), ("author", "author"))
@@ -318,27 +321,33 @@ class LandingArtistsAcceptance(unittest.TestCase):
                 self.assertIn(f"/{prefix}photo.html", links(scenes["media"]))
                 self.assertIn(f"/{prefix}video.html", links(scenes["media"]))
 
-    def test_public_pages_have_no_active_ticket_sales(self):
+    def test_public_pages_only_link_active_current_concert_ticket_sales(self):
         for path in public_pages():
             rel = path.relative_to(ROOT).as_posix()
+            locale = "en" if rel.startswith("en/") else "uk"
+            expected_ticket = f"{CURRENT_TICKET}?locale={locale}"
             with self.subTest(page=rel):
                 doc = Document(path).root
-                header_tickets = {id(a) for header in doc.find("header") for a in header.find("a", cls="btn-acc")}
-                stray = [a.attrs.get("href", "") for a in doc.find("a")
-                         if urlsplit(a.attrs.get("href", "")).hostname == "eventmate.app" and id(a) not in header_tickets]
-                self.assertFalse(stray, f"{rel} must not link to Eventmate outside the header ticket buttons")
-                self.assertFalse([href for href in links(doc) if "eventmate.app/events/" in href],
-                                 f"{rel} must not link to an Eventmate sale: none is open yet")
+                eventmate_links = [a.attrs.get("href", "") for a in doc.find("a")
+                                   if urlsplit(a.attrs.get("href", "")).hostname == "eventmate.app"]
+                if rel in ACTIVE_TICKET_PAGES:
+                    self.assertTrue(eventmate_links, f"{rel} must link to the active Eventmate sale")
+                    self.assertEqual(set(eventmate_links), {expected_ticket},
+                                     f"{rel} must only link to the current concert Eventmate sale with ?locale={locale}")
+                else:
+                    self.assertFalse(eventmate_links, f"{rel} must not link to Eventmate")
                 sticky = list(doc.find(cls="sticky-buy"))
                 subnav_links = [href for nav in doc.find(cls="subnav") for r in nav.find(cls="r") for href in links(r)]
-                self.assertFalse(sticky, f"{rel} must not have .sticky-buy")
-                self.assertFalse(subnav_links, f"{rel} must not have .subnav .r ticket CTA")
+                if rel in ACTIVE_CONCERT_PAGES:
+                    self.assertEqual(len(sticky), 1, f"{rel} must have .sticky-buy")
+                    self.assertEqual(links(sticky[0]), [expected_ticket])
+                    self.assertEqual(subnav_links, [expected_ticket], f"{rel} must have .subnav .r ticket CTA")
+                else:
+                    self.assertFalse(sticky, f"{rel} must not have .sticky-buy")
+                    self.assertFalse(subnav_links, f"{rel} must not have .subnav .r ticket CTA")
                 for status in doc.find(cls="status"):
-                    if rel in PENDING_STATUS_PAGES:
-                        self.assertIn('status-pending', status.attrs.get('class', '').split(),
-                                      "Only the «coming soon» status is allowed before sales open")
-                    else:
-                        self.assertNotIn('status-pending', status.attrs.get('class', '').split())
+                    self.assertNotIn('status-pending', status.attrs.get('class', '').split(),
+                                     f"{rel} must not show pending status once sales are open")
 
     def test_every_public_header_has_ordered_navigation_and_controls(self):
         self.assertGreater(len(public_pages()), 2)
@@ -362,11 +371,10 @@ class LandingArtistsAcceptance(unittest.TestCase):
                 self.assertFalse(any(urlsplit(href).fragment == "repertoire" for href in links(header)))
                 self.assertTrue(list(header.find(cls="lang")), "Language choice must remain in header")
                 tickets = list(header.find("a", cls="btn-acc"))
-                locale = "en" if prefix else "uk"
-                self.assertEqual([a.attrs.get("href") for a in tickets], [f"{TICKETS_PROFILE}?locale={locale}"] * 2)
+                self.assertEqual([a.attrs.get("href") for a in tickets], [f"/{prefix}concerts/{CURRENT_CONCERT}"] * 2)
                 for ticket in tickets:
-                    self.assertEqual(ticket.attrs.get("target"), "_blank")
-                    self.assertEqual(ticket.attrs.get("rel"), "noopener")
+                    self.assertIsNone(ticket.attrs.get("target"))
+                    self.assertIsNone(ticket.attrs.get("rel"))
                 route = path.relative_to(ROOT).as_posix()
                 leaf = path.name
                 expected = leaf.removesuffix(".html") if leaf in {"artists.html", "concerts.html", "photo.html", "video.html", "team.html"} else None

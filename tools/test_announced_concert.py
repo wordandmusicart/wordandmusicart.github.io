@@ -34,8 +34,7 @@ class AnnouncedConcertAcceptance(unittest.TestCase):
                 doc = Document(ROOT / prefix / SLUG).root
                 header = next(n for n in doc.find("header") if list(n.find("nav")))
                 header_tickets = [a.attrs["href"] for a in header.find("a", cls="btn-acc")]
-                # Owner 14.12.2026: no sale open yet → the word&music Eventmate profile.
-                self.assertEqual(header_tickets, [f"{TICKETS_PROFILE}?locale={lang}"] * 2)
+                self.assertEqual(header_tickets, [f"/{prefix}concerts/new-year-fantasy-27122026.html"] * 2)
                 old_ticket_links = [href for href in links(doc) if href.split('?')[0] == TICKET]
                 self.assertFalse(old_ticket_links, "Archived concert must not link to past ticket offer")
                 status = next(doc.find(cls="status"), None)
