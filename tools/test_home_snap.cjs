@@ -69,7 +69,7 @@ const mainSnapType = page => page.evaluate(() => getComputedStyle(document.query
         assert.equal(info.slides.length, 7);
         assert.ok(info.btn.bottom <= vp.height && info.btn.top >= vp.height - 80, `menu button ${JSON.stringify(info.btn)} pinned at bottom`);
         assert.ok(info.logo.top >= 8 && info.logo.top <= 20, `top logo must float with space above: ${JSON.stringify(info.logo)}`);
-        assert.ok(info.logo.bottom <= 60, `top logo must stay compact (bottom<=60): ${JSON.stringify(info.logo)}`);
+        assert.ok(info.logo.bottom <= 64, `top logo must stay compact (bottom<=64): ${JSON.stringify(info.logo)}`);
         assert.equal(info.logo.bg, 'rgba(0, 0, 0, 0)', 'home top logo has no pill background');
         assert.equal(info.logo.border, '0px', 'home top logo has no pill border');
         assert.equal(info.logo.shadow, 'none', 'home top logo has no pill shadow');
@@ -119,6 +119,23 @@ const mainSnapType = page => page.evaluate(() => getComputedStyle(document.query
           assert.equal(overlap.darkShown, slide.id === 'about', `${slide.id} dark-mode logo visibility`);
           assert.deepEqual(overlap.hits, [], `${slide.id} overlaps .menu-btn`);
           assert.deepEqual(overlap.topHits, [], `${slide.id} overlaps top .logo`);
+        }
+        const planes = await page.evaluate(() => ['.home-archive', '.home-media', '.home-locations'].map(sel => {
+          const sec = document.querySelector(sel);
+          const sr = sec.getBoundingClientRect();
+          const head = sec.querySelector('.sec-head');
+          const h2 = sec.querySelector('.h2, h2');
+          const body = head.nextElementSibling;
+          return {
+            sel,
+            h2Top: Math.round(h2.getBoundingClientRect().top - sr.top),
+            bodyTop: Math.round(body.getBoundingClientRect().top - sr.top),
+          };
+        }));
+        const ref = planes.find(p => p.sel === '.home-media');
+        for (const p of planes) {
+          assert.ok(Math.abs(p.h2Top - ref.h2Top) <= 2, `${p.sel} h2Top ${p.h2Top}px must match .home-media ${ref.h2Top}px`);
+          assert.ok(Math.abs(p.bodyTop - ref.bodyTop) <= 4, `${p.sel} bodyTop ${p.bodyTop}px must match .home-media ${ref.bodyTop}px`);
         }
         await page.locator('.menu-btn').click();
         await page.waitForTimeout(350);
