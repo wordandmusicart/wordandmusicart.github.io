@@ -239,4 +239,96 @@
   updateStickyBuy();
   updateNavInert();
   updateLogoContrast();
+
+  // First-visit home splash handover: notes tuck below the horizon while the logo lands on .hdr > .logo.
+  const root = document.documentElement;
+  const splash = document.querySelector('.splash');
+  const splashLogo = splash?.querySelector('.splash-logo');
+  try { if (!window.__wmRedirect) sessionStorage.setItem('wm-seen', '1'); } catch {}
+
+  function visibleImg(box) {
+    if (!box) return null;
+    for (const img of box.querySelectorAll('img')) {
+      if (getComputedStyle(img).display !== 'none') return img;
+    }
+    return box.querySelector('img');
+  }
+
+  let splashTimers = [];
+  function clearSplash() {
+    window.wmSplashExit = null;
+    splashTimers.forEach(clearTimeout);
+    splashTimers = [];
+    if (splashLogo?.getAnimations) splashLogo.getAnimations().forEach(a => a.cancel());
+    splash?.querySelectorAll('.splash-note').forEach(n => n.getAnimations?.().forEach(a => a.cancel()));
+    root.classList.remove('splash-on', 'splash-off', 'splash-clear', 'splash-fly', 'splash-landed');
+    splash?.classList.remove('splash-clear');
+  }
+  window.wmSplashCancel = clearSplash;
+
+  if (root.classList.contains('splash-on') && splash && splashLogo) {
+    window.wmSplashExit = () => {
+      window.wmSplashExit = null;
+      if (reducedMotion.matches || !root.classList.contains('splash-on')) {
+        clearSplash();
+        return;
+      }
+      root.classList.add('splash-fly');
+      const fromImg = visibleImg(splashLogo);
+      const toImg = visibleImg(logo);
+      const a = fromImg?.getBoundingClientRect();
+      const b = toImg?.getBoundingClientRect();
+      if (!a || !b || !a.width || !b.width || !splashLogo.animate) {
+        root.classList.add('splash-landed');
+        root.classList.remove('splash-fly');
+        root.classList.add('splash-off');
+        splashTimers.push(setTimeout(clearSplash, 300));
+        return;
+      }
+      const dx = (b.left + b.width / 2) - (a.left + a.width / 2);
+      const dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+      const sx = b.width / a.width;
+      const sy = b.height / a.height;
+
+      splash.querySelectorAll('.splash-note').forEach((note, i) => {
+        note.animate(
+          [{ opacity: 1, transform: 'translate3d(0,0,0) scale(1)' },
+           { opacity: 0, transform: 'translate3d(0,22px,0) scale(.92)' }],
+          { duration: 280, delay: i * 40, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }
+        );
+      });
+
+      root.classList.add('splash-clear');
+      splash.classList.add('splash-clear');
+
+      const fly = splashLogo.animate(
+        [{ transform: 'translate3d(0,0,0) scale(1,1)' },
+         { transform: `translate3d(${dx.toFixed(3)}px,${dy.toFixed(3)}px,0) scale(${sx.toFixed(5)},${sy.toFixed(5)})` }],
+        { duration: 920, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
+      );
+
+      let landed = false;
+      const onLand = () => {
+        if (landed) return;
+        landed = true;
+        if (!root.classList.contains('splash-on') || reducedMotion.matches) {
+          clearSplash();
+          return;
+        }
+        root.classList.add('splash-landed');
+        root.classList.remove('splash-fly');
+        const fade = splashLogo.animate(
+          [{ opacity: 1 }, { opacity: 0 }],
+          { duration: 140, easing: 'linear', fill: 'forwards' }
+        );
+        fade.onfinish = clearSplash;
+        splashTimers.push(setTimeout(clearSplash, 200));
+      };
+      fly.onfinish = onLand;
+      splashTimers.push(setTimeout(onLand, 980));
+    };
+  }
+
+  reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) clearSplash(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) clearSplash(); });
 })();

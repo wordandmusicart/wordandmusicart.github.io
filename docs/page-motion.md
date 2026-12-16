@@ -77,3 +77,7 @@ A before/after audit of home, artists, photos and current concert in both themes
 at both widths recorded zero JS content reveal animations after the change.
 Independent final code/visual review confirmed all 49 HTML changes are limited
 to bootstrap removal and shared asset versions; settled geometry is unchanged.
+
+## First-visit home splash — 16 December 2026
+
+Owner request: add a title-card splash screen on the home page (`/`, `/en/`) matching `rusanivsky.com` — once per browsing session (`sessionStorage: wm-seen`), skipped on `prefers-reduced-motion: reduce`, crawlers, internal navigation, or after entering via an inner page (while preserving first-visit playback across `lang.js` `/` → `/en/` arrival redirects) — with 3 small distinct engraved SVG musical notes smoothly emerging one by one from beneath a masked horizon under the centered `word&music` logo, followed by a seamless FLIP flight (`920ms cubic-bezier(.16,1,.3,1)`) landing the logo directly onto `.hdr > .logo` (top-left pill on desktop, top-center bare logo on mobile/tablet) as the `--paper` curtain dissolves. Verified by `tools/test_splash.cjs` in CI across 390px and 1440px in light and dark themes.
