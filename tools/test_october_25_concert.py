@@ -266,10 +266,9 @@ class October24ConcertAcceptance(unittest.TestCase):
                 self.assertEqual(statuses, [])
                 self.assert_fresh_themed_poster(next(doc.find("section", cls="c-hero")))
                 header = next(n for n in doc.find("header") if list(n.find("nav")))
-                # Owner 14.12.2026: no sale open yet → the word&music Eventmate profile.
                 self.assertEqual([(a.attrs.get("href"), a.attrs.get("target"), a.attrs.get("rel"))
                                   for a in header.find("a", cls="btn-acc")],
-                                 [(f"{TICKETS_PROFILE}?locale={lang}", "_blank", "noopener")] * 2)
+                                 [(f"/{prefix}concerts/{CURRENT_CONCERT}", None, None)] * 2)
 
     def test_listing_retains_october_24_in_archive_without_archived_sales(self):
         for prefix, lang, title, venue, _ in LANGUAGES:
@@ -289,7 +288,8 @@ class October24ConcertAcceptance(unittest.TestCase):
                 self.assertIn("24.10", text(archive))
                 self.assertFalse(ticket_links(archive), "Archived concerts must not advertise ticket sales")
                 home = Document(ROOT / prefix / "index.html").root
-                self.assertEqual(ticket_links(next(home.find("main"))), [])
+                self.assertEqual(ticket_links(next(home.find("main"))),
+                                 [f"https://eventmate.app/events/share/koncert-klasicnoi-muziki-novoricna-fantazia?locale={lang}"])
 
     def test_performer_layouts_css_keeps_desktop_and_mobile_distinct(self):
         css_text = (ROOT / "assets" / "performer-layouts.css").read_text(encoding="utf-8")

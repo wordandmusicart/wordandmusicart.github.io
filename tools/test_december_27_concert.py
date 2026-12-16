@@ -34,7 +34,10 @@ LANGS = (('', 'uk'), ('en/', 'en'))
 
 TITLE = {'uk': 'Новорічна Фантазія', 'en': 'New Year Fantasy'}
 SUBTITLE = {'uk': 'Чарівна мозаїка музичних історій', 'en': 'A magical mosaic of musical stories'}
-STATUS = {'uk': 'Скоро у продажу', 'en': 'Tickets coming soon'}
+STATUS = {'uk': 'Продаж триває', 'en': 'On sale'}
+TICKET = 'https://eventmate.app/events/share/koncert-klasicnoi-muziki-novoricna-fantazia'
+BUY_LABEL = {'uk': 'Купити квиток', 'en': 'Buy ticket'}
+HOME_BUY_LABEL = {'uk': 'Купити квиток', 'en': 'Buy a ticket'}
 VENUE = 'Tauvers Gallery International'
 STREET = {'uk': 'Ольгинська, 6', 'en': '6 Olhynska St'}
 PERFORMERS = {
@@ -48,11 +51,11 @@ PERFORMERS['en'].append(('Hennadii Taraniuk', 'Spoken word'))
 WITHOUT_PHOTO = set()
 PRICE = '300 ₴'  # owner, 15.12.2026; no ticket link yet, so no structured offer
 HOME_LINE = {
-    'uk': 'Неділя, 16:00 · Tauvers Gallery International, вул. Ольгинська, 6',
-    'en': 'Sunday, 16:00 · Tauvers Gallery International, 6 Olhynska St',
+    'uk': 'Неділя, 16:00 · Tauvers Gallery International, вул. Ольгинська, 6 · 300 ₴',
+    'en': 'Sunday, 16:00 · Tauvers Gallery International, 6 Olhynska St · 300 ₴',
 }
 PERFORMERS_LABEL = {'uk': 'Виконавці', 'en': 'Performers'}
-LISTING_TIME = {'uk': 'Нд · 16:00', 'en': 'Sun · 16:00'}
+LISTING_TIME = {'uk': 'Нд · 16:00 · 300 ₴', 'en': 'Sun · 16:00 · 300 ₴'}
 POSTER_NIGHT = '/assets/img/new-year-fantasy-27122026-poster-night.jpg'
 POSTER_LIGHT = '/assets/img/new-year-fantasy-27122026-poster-light.jpg'
 BANNER_NIGHT = '/assets/img/new-year-fantasy-27122026-banner-night.jpg'
@@ -104,14 +107,15 @@ class December27Acceptance(unittest.TestCase):
                     self.assertIn(STREET[lang], hero_text)
                     self.assertNotRegex(hero_text, r'16:00\s*[–—-]\s*\d{2}:\d{2}', 'No invented end time')
 
-    def test_status_poster_artwork_and_no_sale_actions(self):
+    def test_status_poster_artwork_and_sale_actions(self):
         for prefix, lang in LANGS:
+            expected_ticket = f'{TICKET}?locale={lang}'
             for name, doc in self.pages(prefix).items():
                 with self.subTest(page=prefix + name):
                     crumbs = next(doc.find(cls='crumbs'))
                     statuses = list(crumbs.find(cls='status'))
                     self.assertEqual(len(statuses), 1)
-                    self.assertIn('status-pending', classes(statuses[0]))
+                    self.assertNotIn('status-pending', classes(statuses[0]))
                     self.assertEqual(normalized(statuses[0]), STATUS[lang])
                     self.assertEqual(len(list(doc.find(cls='status'))), 1)
                     hero = next(doc.find('section', 'c-hero'))
@@ -136,13 +140,14 @@ class December27Acceptance(unittest.TestCase):
                     self.assertTrue(img.attrs.get('alt', '').strip())
                     self.assertTrue((ROOT / POSTER_NIGHT.lstrip('/')).is_file())
                     self.assertTrue((ROOT / POSTER_LIGHT.lstrip('/')).is_file())
-                    self.assertEqual(list(doc.find(cls='sticky-buy')), [])
-                    for subnav in doc.find(cls='subnav'):
-                        self.assertEqual(list(subnav.find(cls='r')), [])
-                    self.assertEqual(eventmate(next(doc.find('main'))), [], 'No ticket link was supplied yet')
-                    self.assertFalse([h for h in links(doc) if 'eventmate.app/events/' in h])
+                    sticky = list(doc.find(cls='sticky-buy'))
+                    self.assertEqual(len(sticky), 1)
+                    self.assertEqual(links(sticky[0]), [expected_ticket])
+                    subnav_ctas = [href for subnav in doc.find(cls='subnav') for r in subnav.find(cls='r') for href in links(r)]
+                    self.assertEqual(subnav_ctas, [expected_ticket])
+                    self.assertEqual(set(eventmate(next(doc.find('main')))), {expected_ticket})
                     cta = [(a.attrs.get('href'), normalized(a)) for a in hero.find('a') if 'btn' in classes(a) or 'btn-o' in classes(a)]
-                    self.assertEqual(cta, [('#artists', PERFORMERS_LABEL[lang])])
+                    self.assertEqual(cta, [(expected_ticket, BUY_LABEL[lang]), ('#artists', PERFORMERS_LABEL[lang])])
 
     def test_no_programme_section(self):
         for prefix, _ in LANGS:
@@ -173,8 +178,9 @@ class December27Acceptance(unittest.TestCase):
                             self.assertTrue((ROOT / urlsplit(images[0].attrs['src']).path.lstrip('/')).is_file())
                             self.assertEqual(list(tile.find(cls='performer-placeholder')), [])
 
-    def test_music_event_start_only_without_offer(self):
+    def test_music_event_start_only_with_offer(self):
         for prefix, lang in LANGS:
+            expected_ticket = f'{TICKET}?locale={lang}'
             for name in (SLUG, 'concert.html'):
                 with self.subTest(page=prefix + name):
                     found = events((ROOT / prefix / name).read_text(encoding='utf-8'))
@@ -183,7 +189,13 @@ class December27Acceptance(unittest.TestCase):
                     self.assertEqual(event.get('name'), TITLE[lang])
                     self.assertEqual(event.get('startDate'), START)
                     self.assertNotIn('endDate', event)
-                    self.assertNotIn('offers', event, 'Price is shown, but no ticket link exists yet')
+                    self.assertEqual(event.get('offers'), {
+                        '@type': 'Offer',
+                        'url': expected_ticket,
+                        'price': '300',
+                        'priceCurrency': 'UAH',
+                        'availability': 'https://schema.org/InStock',
+                    })
                     self.assertEqual(event.get('url'), ORIGIN + '/' + prefix + SLUG)
                     raw_image = event.get('image')
                     image_urls = [raw_image] if isinstance(raw_image, str) else list(raw_image or [])
@@ -215,7 +227,7 @@ class December27Acceptance(unittest.TestCase):
                     twin = '/' + twin_prefix + (name if name == 'concert.html' else SLUG)
                     self.assertIn(twin, links(next(doc.find(cls='lang'))))
 
-    def test_header_tickets_open_eventmate_profile_while_no_sale(self):
+    def test_header_tickets_open_current_concert_page(self):
         for prefix, lang in LANGS:
             for page in ('index.html', 'concerts.html', 'artists.html', SLUG, 'concert.html', ARCHIVED):
                 with self.subTest(page=prefix + page):
@@ -224,13 +236,14 @@ class December27Acceptance(unittest.TestCase):
                     tickets = list(header.find('a', cls='btn-acc'))
                     self.assertEqual(len(tickets), 2, 'Desktop and mobile header ticket buttons')
                     for ticket in tickets:
-                        self.assertEqual(ticket.attrs.get('href'), f'{TICKETS_PROFILE}?locale={lang}')
-                        self.assertEqual(ticket.attrs.get('target'), '_blank')
-                        self.assertEqual(ticket.attrs.get('rel'), 'noopener')
+                        self.assertEqual(ticket.attrs.get('href'), '/' + prefix + SLUG)
+                        self.assertIsNone(ticket.attrs.get('target'))
+                        self.assertIsNone(ticket.attrs.get('rel'))
                         self.assertEqual(normalized(ticket), 'Квитки' if lang == 'uk' else 'Tickets')
 
-    def test_home_announces_next_concert_without_buy_button(self):
+    def test_home_announces_next_concert_with_buy_button(self):
         for prefix, lang in LANGS:
+            expected_ticket = f'{TICKET}?locale={lang}'
             with self.subTest(language=lang):
                 home = Document(ROOT / prefix / 'index.html').root
                 asides = list(home.find('aside'))
@@ -262,14 +275,16 @@ class December27Acceptance(unittest.TestCase):
                 titles = list(aside.find('a', cls='t'))
                 self.assertEqual([(a.attrs.get('href'), normalized(a)) for a in titles], [('/' + prefix + SLUG, TITLE[lang])])
                 self.assertIn(HOME_LINE[lang], [normalized(p) for p in aside.find('p')])
-                self.assertEqual([normalized(n) for n in aside.find(cls='concert-announcement')], [STATUS[lang]])
-                self.assertEqual([a for a in aside.find('a') if 'btn' in classes(a)], [], 'No buy button before sales open')
+                self.assertEqual(list(aside.find(cls='concert-announcement')), [])
+                self.assertEqual([(a.attrs.get('href'), normalized(a)) for a in aside.find('a') if 'btn' in classes(a)],
+                                 [(expected_ticket, HOME_BUY_LABEL[lang])])
                 self.assertEqual([(a.attrs.get('href'), normalized(a)) for a in aside.find('a', cls='btn-o')],
                                  [('/' + prefix + SLUG + '#artists', PERFORMERS_LABEL[lang])])
-                self.assertEqual(eventmate(aside), [])
+                self.assertEqual(eventmate(aside), [expected_ticket])
 
     def test_listing_has_one_upcoming_card_and_keeps_november_29_archived(self):
         for prefix, lang in LANGS:
+            expected_ticket = f'{TICKET}?locale={lang}'
             with self.subTest(language=lang):
                 listing = Document(ROOT / prefix / 'concerts.html').root
                 upcoming_sections = [n for n in listing.find('section') if n.attrs.get('data-sec') == 'up']
@@ -301,15 +316,13 @@ class December27Acceptance(unittest.TestCase):
                     self.assertIn('new-year-fantasy-27122026-poster-night', card_img.attrs['srcset'])
                 self.assertEqual((card_img.attrs.get('width'), card_img.attrs.get('height')), ('1080', '1350'))
                 self.assertTrue(card_img.attrs.get('alt', '').strip())
-                statuses = list(card.find(cls='status'))
-                self.assertEqual(len(statuses), 1)
-                self.assertIn('status-pending', classes(statuses[0]))
-                self.assertEqual(normalized(statuses[0]), STATUS[lang])
-                self.assertEqual([a for a in card.find('a') if 'btn' in classes(a)], [], 'No buy button before sales open')
+                self.assertEqual(list(card.find(cls='status')), [])
+                self.assertEqual([(a.attrs.get('href'), normalized(a)) for a in card.find('a') if 'btn' in classes(a)],
+                                 [(expected_ticket, BUY_LABEL[lang])])
                 self.assertEqual([(a.attrs.get('href'), normalized(a)) for a in card.find('a', cls='btn-o')],
                                  [('/' + prefix + SLUG + '#artists', PERFORMERS_LABEL[lang])])
                 self.assertIn('/' + prefix + SLUG, links(card))
-                self.assertEqual(eventmate(card), [])
+                self.assertEqual(eventmate(card), [expected_ticket])
                 archive = section(listing, 'archive')
                 self.assertIn('/' + prefix + ARCHIVED, links(archive))
                 self.assertNotIn('/' + prefix + SLUG, links(archive))

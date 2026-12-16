@@ -217,8 +217,10 @@ body:has(.hdr.is-hidden) .subnav ~ section[id]{scroll-margin-top:92px}
  .prog li{grid-template-columns:30px 1fr;padding:16px 0}.prog .who{font-size:24px}.prog .what{grid-column:2;font-size:15px;color:var(--ink2)}
  .artists{padding-block:44px}.people{gap:36px 12px}.people>div{flex-basis:calc((100% - 12px)/2)}.people h3{font-size:20px}
  .rel{grid-template-columns:1fr}.rel a{grid-template-columns:80px 1fr}.rel .d{font-size:30px}.rel .t{font-size:22px}
- body:has(.sticky-buy) .ftr{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
- .sticky-buy{display:flex;position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));height:64px;padding:0 8px 0 24px;align-items:center;justify-content:space-between;background:var(--floating-bg);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--floating-border);border-radius:999px;box-shadow:var(--floating-shadow);z-index:30;font-size:13px;line-height:1.3;transform:translate3d(0,calc(100% + 48px),0);opacity:0;pointer-events:none;transition:transform var(--hover) var(--ease),opacity var(--hover) var(--ease);will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+ body:has(.sticky-buy) .ftr{padding-bottom:calc(158px + env(safe-area-inset-bottom))}
+ .sticky-buy{display:flex;position:fixed;left:16px;right:16px;bottom:calc(70px + env(safe-area-inset-bottom,0px));height:64px;padding:0 8px 0 24px;gap:12px;align-items:center;justify-content:space-between;background:var(--floating-bg);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--floating-border);border-radius:999px;box-shadow:var(--floating-shadow);z-index:30;font-size:13px;line-height:1.3;transform:translate3d(0,calc(100% + 96px),0);opacity:0;pointer-events:none;transition:transform var(--hover) var(--ease),opacity var(--hover) var(--ease);will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+ .sticky-buy>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .sticky-buy>.btn{white-space:nowrap;flex-shrink:0}
  .sticky-buy.is-visible{transform:translate3d(0,0,0);opacity:1;pointer-events:auto}
 }
 @media (max-width:360px){.sticky-buy{padding-left:20px;padding-right:6px}.sticky-buy>.btn{padding-inline:14px;gap:8px;font-size:13px;white-space:nowrap}.sticky-buy>span{white-space:nowrap;min-width:0}}
