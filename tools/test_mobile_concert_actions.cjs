@@ -90,7 +90,43 @@ async function scroll(page, fraction) {
             await scroll(page, 0.5);
             assert.ok(await sticky.isVisible(), 'Mobile sticky ticket bar must be visible after scrolling past hero CTA');
             assert.equal(await sticky.evaluate(n => getComputedStyle(n).opacity), '1');
+            const barState = await page.evaluate(() => {
+              const probe = document.createElement('i'); document.body.append(probe);
+              probe.style.backgroundColor = 'var(--hot)';
+              const hot = getComputedStyle(probe).backgroundColor;
+              probe.remove();
+              const bar = document.querySelector('.sticky-buy');
+              const btn = document.querySelector('.menu-btn');
+              const barRect = bar.getBoundingClientRect();
+              const btnRect = btn.getBoundingClientRect();
+              const logo = document.querySelector('.hdr > .logo');
+              return {
+                hot,
+                barBg: getComputedStyle(bar).backgroundColor,
+                barLeft: Math.round(barRect.left),
+                btnLeft: Math.round(btnRect.left),
+                barHeight: Math.round(barRect.height),
+                btnHeight: Math.round(btnRect.height),
+                barBottom: Math.round(barRect.bottom),
+                btnBottom: Math.round(btnRect.bottom),
+                logoHidden: document.querySelector('.hdr').classList.contains('is-hidden') && logo.inert,
+              };
+            });
+            assert.equal(barState.barBg, barState.hot, 'Unified sticky ticket bar must use --hot background without dark backing');
+            assert.ok(Math.abs(barState.barLeft - barState.btnLeft) <= 1, 'Menu pill aligns with left edge of unified ticket pill');
+            assert.ok(Math.abs(barState.barHeight - barState.btnHeight) <= 1, 'Menu pill and ticket pill share the same height');
+            assert.ok(Math.abs(barState.barBottom - barState.btnBottom) <= 1, 'Menu pill and ticket pill share the same bottom edge');
+            assert.ok(barState.logoHidden, 'Header logo stays hidden while concert subnav is pinned at top');
+            // Scrolling up slightly while subnav is still pinned keeps logo hidden
+            await page.evaluate(async () => {
+              window.scrollBy({top: -48, behavior: 'instant'});
+              await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+            });
+            assert.ok(await page.evaluate(() => document.querySelector('.hdr').classList.contains('is-hidden')),
+              'Header logo must remain hidden on upward scroll while concert subnav is pinned at top');
             await scroll(page, 0);
+            assert.ok(await page.evaluate(() => !document.querySelector('.hdr').classList.contains('is-hidden')),
+              'Header logo returns when concert subnav leaves the top');
           } else {
             assert.ok(!(await sticky.isVisible()), 'Desktop hides mobile sticky ticket bar');
             assert.equal(await page.locator('.subnav .r a').getAttribute('href'), expectedTicket);
