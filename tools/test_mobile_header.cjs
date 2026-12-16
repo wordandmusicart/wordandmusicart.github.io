@@ -130,6 +130,27 @@ async function settledVisibility(page, visible) {
         }
       });
     }
+    await test('Header logo size matches homepage across inner pages on mobile and desktop', async page => {
+      for (const vp of [{width: 390, height: 844}, {width: 1440, height: 900}]) {
+        await page.setViewportSize(vp);
+        await page.goto(BASE + '/');
+        const homeHeight = await page.locator('.hdr .logo .logo-light, .hdr .logo .logo-dark').evaluateAll(imgs => {
+          const visible = imgs.find(img => getComputedStyle(img).display !== 'none');
+          return visible ? visible.getBoundingClientRect().height : 0;
+        });
+        assert.ok(homeHeight > 0, `Home logo must be visible at ${vp.width}px`);
+        for (const inner of ['/concerts.html', '/concerts/new-year-fantasy-27122026.html', '/artists.html', '/en/concerts.html']) {
+          await page.goto(BASE + inner);
+          const innerHeight = await page.locator('.hdr .logo .logo-light, .hdr .logo .logo-dark').evaluateAll(imgs => {
+            const visible = imgs.find(img => getComputedStyle(img).display !== 'none');
+            return visible ? visible.getBoundingClientRect().height : 0;
+          });
+          assert.ok(Math.abs(innerHeight - homeHeight) <= 0.5,
+            `${inner} at ${vp.width}px: header logo height ${innerHeight}px must match home ${homeHeight}px`);
+        }
+      }
+      await page.setViewportSize({width: 390, height: 844});
+    });
     await test('Reduced motion removes header hide/show transitions', async page => {
       await page.emulateMedia({reducedMotion: 'reduce'});
       await page.goto(BASE + '/concerts.html');
