@@ -211,7 +211,7 @@ body:has(.hdr.is-hidden) .subnav ~ section[id]{scroll-margin-top:92px}
  .c-hero .main,.c-hero figure{grid-column:1/-1}.c-hero figure{order:-1;margin-bottom:28px}.c-hero{display:flex;flex-direction:column;padding-block:8px 48px}
  .facts .fact-detail{grid-column:1/-1;padding-left:0;border-left:0}.facts .fact-summary{padding:16px 10px}.facts .fact-summary.first{padding-left:0;border-left:0}.facts .big{font-size:24px}
  .c-hero .c-cta .btn{flex:1 1 100%}.c-hero .c-cta .btn-o{display:none}.c-hero .c-cta:not(:has(.btn)){display:none}
- .subnav{justify-content:flex-start;padding-inline:12px;overflow-x:auto;scrollbar-width:none}.subnav::-webkit-scrollbar{display:none}.subnav .r{display:none}.subnav .links{gap:16px;font-size:14px}
+ .subnav{justify-content:flex-start;padding-inline:12px;overflow-x:auto;scrollbar-width:none}.subnav::-webkit-scrollbar{display:none}.subnav .r{display:none}.subnav .links{gap:16px;font-size:14px;margin-inline:auto}
  .split .lab,.split .body,.split .wide,.venue .map,.venue .info{grid-column:1/-1}.split .body,.split .wide,.venue .info{margin-top:16px}.venue .map{margin-top:18px;height:180px}
  .prog .work+.work{margin-top:12px}
  .prog li{grid-template-columns:30px 1fr;padding:16px 0}.prog .who{font-size:24px}.prog .what{grid-column:2;font-size:15px;color:var(--ink2)}
@@ -307,7 +307,7 @@ body:has(.hdr.is-hidden) .subnav ~ section[id]{scroll-margin-top:92px}
 .venue .map iframe{display:block;width:100%;height:100%;border:0}
 @media (max-width:900px){.hdr .btn{padding:0 12px;font-size:13px}.btn,.btn-o{white-space:normal;text-align:center}}
 @media (max-width:380px){.hdr .btn .ar{display:none}}
-.btn-acc{background:var(--hot);color:var(--hot-ink)}.btn-acc:hover{background:var(--ink);color:var(--paper)}
+.btn-acc,a.btn[href*="eventmate.app"]{background:var(--hot);color:var(--hot-ink)}.btn-acc:hover,a.btn[href*="eventmate.app"]:hover{background:var(--ink);color:var(--paper)}
 .next-banner{display:block;margin-top:24px;aspect-ratio:16/9;overflow:hidden}.next-banner img{width:100%;height:100%;object-fit:contain}
 .follow{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
 .follow .btn,.follow .btn-o{padding-top:2px}
