@@ -25,6 +25,11 @@
   let currentSectionLink = null;
   let backdrop = null;
   let wasSubnavPinned = false;
+  let lastHeaderVisible = null;
+  let lastHeaderScrolled = null;
+  let lastStickyVisible = null;
+  let lastLogoInverted = null;
+  let lastBtnInverted = null;
 
   if (button) {
     const isEn = document.documentElement.lang.toLowerCase().startsWith('en');
@@ -45,64 +50,84 @@
     backdrop.addEventListener('click', () => setMenu(false));
   }
 
-  function updateSubnav() {
-    if (!sections.length) return;
-    const marker = subnav.getBoundingClientRect().bottom + 24;
+  function readSubnavState() {
+    if (!sections.length) return null;
+    const navRect = subnav.getBoundingClientRect();
+    const marker = navRect.bottom + 24;
     let current = sections[0].link;
     for (const item of sections) {
       if (item.section.getBoundingClientRect().top <= marker) current = item.link;
     }
-    if (current === currentSectionLink) return;
-    for (const item of sections) {
-      if (item.link === current) item.link.setAttribute('aria-current', 'location');
-      else item.link.removeAttribute('aria-current');
-    }
-    currentSectionLink = current;
+    if (current === currentSectionLink) return null;
     const linkRect = current.getBoundingClientRect();
-    const navRect = subnav.getBoundingClientRect();
     let scrollDelta = 0;
     if (linkRect.left < navRect.left + 12) scrollDelta = linkRect.left - navRect.left - 12;
     else if (linkRect.right > navRect.right - 12) scrollDelta = linkRect.right - navRect.right + 12;
-    if (scrollDelta) subnav.scrollBy({ left: scrollDelta, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    return { current, scrollDelta };
   }
+  function applySubnavState(state) {
+    if (!state) return;
+    for (const item of sections) {
+      if (item.link === state.current) item.link.setAttribute('aria-current', 'location');
+      else item.link.removeAttribute('aria-current');
+    }
+    currentSectionLink = state.current;
+    if (state.scrollDelta) subnav.scrollBy({ left: state.scrollDelta, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+  }
+  function updateSubnav() { applySubnavState(readSubnavState()); }
 
-  function subnavPinnedAtTop() {
+  function subnavPinnedAtTop(rect) {
     if (!subnav || !mobile.matches) return false;
-    const rect = subnav.getBoundingClientRect();
-    return rect.bottom > 0 && rect.top <= 80;
+    const r = rect || subnav.getBoundingClientRect();
+    return r.bottom > 0 && r.top <= 80;
   }
 
   function updateHeaderScrolled(y) {
-    header.classList.toggle('is-scrolled', y > 12);
+    const scrolled = y > 12;
+    if (scrolled === lastHeaderScrolled) return;
+    lastHeaderScrolled = scrolled;
+    header.classList.toggle('is-scrolled', scrolled);
   }
 
-  function updateStickyBuy() {
-    if (!stickyBuy) return;
-    const show = !heroCta || heroCta.getBoundingClientRect().bottom < 0;
+  function readStickyBuyVisible() {
+    if (!stickyBuy) return false;
+    return !heroCta || heroCta.getBoundingClientRect().bottom < 0;
+  }
+  function applyStickyBuyVisible(show) {
+    if (!stickyBuy || show === lastStickyVisible) return;
+    lastStickyVisible = show;
     stickyBuy.classList.toggle('is-visible', show);
     stickyBuy.inert = !show;
   }
+  function updateStickyBuy() { applyStickyBuyVisible(readStickyBuyVisible()); }
 
-  function updateLogoContrast() {
-    if (!invertedBands.length) return;
-    if (!mobile.matches) {
-      header.classList.remove('is-inverted');
-      button?.classList.remove('is-inverted');
-      return;
-    }
-    const isOverInverted = el => {
+  function readContrastState() {
+    if (!invertedBands.length) return null;
+    if (!mobile.matches) return { logoInv: false, btnInv: false };
+    const bands = invertedBands.map(band => band.getBoundingClientRect());
+    const isOver = el => {
       if (!el) return false;
       const rect = el.getBoundingClientRect();
       const midY = (rect.top + rect.bottom) / 2;
-      return invertedBands.some(band => {
-        const r = band.getBoundingClientRect();
-        return r.top <= midY && r.bottom >= midY;
-      });
+      return bands.some(r => r.top <= midY && r.bottom >= midY);
     };
-    header.classList.toggle('is-inverted', isOverInverted(logo));
-    button?.classList.toggle('is-inverted', isOverInverted(button));
+    return { logoInv: isOver(logo), btnInv: isOver(button) };
   }
+  function applyContrastState(state) {
+    if (!state) return;
+    if (state.logoInv !== lastLogoInverted) {
+      lastLogoInverted = state.logoInv;
+      header.classList.toggle('is-inverted', state.logoInv);
+    }
+    if (button && state.btnInv !== lastBtnInverted) {
+      lastBtnInverted = state.btnInv;
+      button.classList.toggle('is-inverted', state.btnInv);
+    }
+  }
+  function updateLogoContrast() { applyContrastState(readContrastState()); }
   function showHeader(show) {
+    if (show === lastHeaderVisible) return;
+    lastHeaderVisible = show;
     header.classList.toggle('is-hidden', !show);
     if (mobile.matches) {
       // Only the top logo bar hides on scroll; the bottom floating menu button stays interactive.
@@ -129,13 +154,19 @@
   }
   function update() {
     frame = 0;
+    // Batch all DOM reads before any DOM writes to avoid layout thrashing during scroll.
     const y = Math.min(Math.max(0, window.scrollY), Math.max(0, document.documentElement.scrollHeight - innerHeight));
+    const subnavRect = subnav && mobile.matches ? subnav.getBoundingClientRect() : null;
+    const subnavState = readSubnavState();
+    const stickyVisible = readStickyBuyVisible();
+    const contrastState = readContrastState();
+
     const delta = y - lastY;
     const hideThreshold = mobile.matches ? 420 : 220;
     updateHeaderScrolled(y);
     if (subnav && mobile.matches) {
       // On concert pages, hide and restore the logo at the exact same point where .subnav docks/undocks at the top.
-      const subnavPinned = subnavPinnedAtTop();
+      const subnavPinned = subnavPinnedAtTop(subnavRect);
       showHeader(menuOpen || header.contains(document.activeElement) || !subnavPinned);
       direction = 0;
       travel = 0;
@@ -151,9 +182,9 @@
       if (travel >= 24) showHeader(direction < 0);
     }
     lastY = y;
-    updateSubnav();
-    updateStickyBuy();
-    updateLogoContrast();
+    applySubnavState(subnavState);
+    applyStickyBuyVisible(stickyVisible);
+    applyContrastState(contrastState);
   }
   button?.addEventListener('click', () => setMenu(!menuOpen));
   nav?.addEventListener('click', e => {
@@ -200,7 +231,7 @@
   homeMain?.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
   window.addEventListener('pageshow', () => { lastY = Math.max(0, scrollY); updateHeaderScrolled(lastY); wasSubnavPinned = subnavPinnedAtTop(); showHeader(!wasSubnavPinned); updateSubnav(); updateStickyBuy(); updateLogoContrast(); });
   window.addEventListener('resize', () => { updateHeaderScrolled(Math.max(0, scrollY)); wasSubnavPinned = subnavPinnedAtTop(); if (wasSubnavPinned && !menuOpen) showHeader(false); else if (pinned()) showHeader(true); updateSubnav(); updateStickyBuy(); updateLogoContrast(); });
-  mobile.addEventListener('change', () => { setMenu(false); updateNavInert(); updateHeaderScrolled(Math.max(0, scrollY)); wasSubnavPinned = subnavPinnedAtTop(); if (wasSubnavPinned) showHeader(false); else if (pinned()) showHeader(true); updateLogoContrast(); });
+  mobile.addEventListener('change', () => { lastHeaderVisible = null; lastLogoInverted = null; lastBtnInverted = null; setMenu(false); updateNavInert(); updateHeaderScrolled(Math.max(0, scrollY)); wasSubnavPinned = subnavPinnedAtTop(); if (wasSubnavPinned) showHeader(false); else if (pinned()) showHeader(true); updateLogoContrast(); });
   updateHeaderScrolled(lastY);
   wasSubnavPinned = subnavPinnedAtTop();
   showHeader(!wasSubnavPinned);

@@ -120,6 +120,29 @@ const mainSnapType = page => page.evaluate(() => getComputedStyle(document.query
           assert.deepEqual(overlap.hits, [], `${slide.id} overlaps .menu-btn`);
           assert.deepEqual(overlap.topHits, [], `${slide.id} overlaps top .logo`);
         }
+        const allSlideTops = await page.evaluate(() => {
+          const targets = [
+            ['.hero > .main', '.hero > .main > :first-child'],
+            ['.hero > aside', '.hero > aside > :first-child'],
+            ['.home .about', '.home .about .lab'],
+            ['.home-archive', '.home-archive .h2'],
+            ['.home-media', '.home-media .h2'],
+            ['.home-locations', '.home-locations .h2'],
+            ['.home-contact', '.home-contact .l .meta'],
+          ];
+          return targets.map(([slideSel, firstSel]) => {
+            const slide = document.querySelector(slideSel);
+            const first = document.querySelector(firstSel);
+            return {
+              sel: slideSel,
+              firstTop: Math.round(first.getBoundingClientRect().top - slide.getBoundingClientRect().top),
+            };
+          });
+        });
+        const mediaTop = allSlideTops.find(s => s.sel === '.home-media').firstTop;
+        for (const s of allSlideTops) {
+          assert.ok(Math.abs(s.firstTop - mediaTop) <= 3, `${s.sel} firstTop ${s.firstTop}px must match .home-media ${mediaTop}px`);
+        }
         const planes = await page.evaluate(() => ['.home-archive', '.home-media', '.home-locations'].map(sel => {
           const sec = document.querySelector(sel);
           const sr = sec.getBoundingClientRect();
