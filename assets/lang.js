@@ -33,5 +33,6 @@
   var alt = document.querySelector('link[rel="alternate"][hreflang="' + want + '"]');
   if (!alt) return;
   var url = new URL(alt.href, location.href);
+  window.__wmRedirect = 1;
   location.replace(url.pathname + location.search + location.hash);
 })();

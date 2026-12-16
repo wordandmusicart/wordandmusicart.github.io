@@ -597,3 +597,24 @@ summary,.chip{transition:color var(--hover) var(--ease),background-color var(--h
 @media (prefers-reduced-motion:reduce){summary,.chip,.pt img,.pgall img,.next-banner img,.venue-logo img{transition:none}}
 /* Desktop poster starts at the cap height of the concert title, not the line box (owner, 15.12.2026). */
 @media (min-width:901px){.c-hero figure{margin-top:calc(clamp(52px,7.2vw,104px)*.19)}}
+
+/* Splash — first-visit title card on home (same pattern as rusanivsky.com, with three horizon notes). */
+.splash{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:var(--paper);pointer-events:none}
+html.splash-on .splash{display:flex}
+html.splash-off .splash{opacity:0;transition:opacity var(--hover) var(--ease)}
+.splash.splash-clear,html.splash-clear .splash{background-color:transparent;transition:background-color var(--zoom) var(--ease) 80ms}
+html.splash-on:not(.splash-landed):not(.splash-off) .hdr>.logo{visibility:hidden}
+.splash-stage{display:flex;flex-direction:column;align-items:center}
+.splash-logo{display:block;line-height:0;transform-origin:center center;animation:wm-splash-logo var(--zoom) var(--ease) both;will-change:transform,opacity}
+html.splash-fly .splash-logo{animation:none}
+.splash-logo img{height:clamp(31px,2.7vw,38px);width:auto}
+.splash-notes{margin-top:16px;height:25px;padding:4px 4px 5px;display:flex;align-items:flex-end;justify-content:center;gap:15px;overflow:hidden;-webkit-mask-image:linear-gradient(to top,transparent 0,black 3.5px);mask-image:linear-gradient(to top,transparent 0,black 3.5px)}
+.splash-note{display:inline-flex;align-items:flex-end;justify-content:center;line-height:0;color:var(--ink2);animation:wm-note-rise 660ms cubic-bezier(.22,1.26,.36,1) both;will-change:transform,opacity}
+.splash-note svg{display:block}
+.splash-note-1{animation-delay:250ms}
+.splash-note-2{animation-delay:420ms}
+.splash-note-3{animation-delay:590ms}
+@media (max-width:900px){.splash-logo img{height:clamp(28px,7.4vw,32px)}.splash-notes{margin-top:15px;gap:13px}}
+@keyframes wm-splash-logo{from{opacity:0;transform:translate3d(0,7px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes wm-note-rise{0%{opacity:0;transform:translate3d(0,26px,0) scale(.92)}28%{opacity:1}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@media (prefers-reduced-motion:reduce){html.splash-on .splash{display:none !important}html.splash-on .hdr>.logo{visibility:visible !important}.splash,.splash-logo,.splash-note{animation:none !important;transition:none !important}}
