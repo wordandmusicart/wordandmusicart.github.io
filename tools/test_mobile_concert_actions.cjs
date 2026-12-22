@@ -141,8 +141,8 @@ async function scroll(page, fraction) {
           assert.ok(poster && poster.width > 0 && poster.height > 0, 'Supplied December poster must be visible');
           assert.ok(Math.abs(poster.width / poster.height - 4 / 5) < 0.01, 'Full poster retains 4:5 geometry');
           assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'No horizontal scrolling');
-          assert.equal(await page.locator('#program').count(), 0, 'Empty programme block is not shown');
-          for (const identity of ['about', 'artists', 'venue']) {
+          assert.equal(await page.locator('#program .prog li').count(), 14, 'Supplied December programme is shown in full');
+          for (const identity of ['about', 'program', 'artists', 'venue']) {
             const link = page.locator(`.subnav .links a[href="#${identity}"]`);
             assert.equal(await link.count(), 1);
             await link.click();

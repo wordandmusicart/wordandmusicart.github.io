@@ -3,8 +3,8 @@
 «Новорічна Фантазія» / "New Year Fantasy", 27.12.2026, 16:00 (start only, no
 end time), Tauvers Gallery International, Kyiv, 6 Olhynska St, price 300 ₴
 (owner, 15.12.2026). Poster (4:5 night + light) and 16:9 (night + light) banner
-artwork are supplied; no programme and no Eventmate sale yet: status «Скоро у продажу» /
-"Tickets coming soon", grey placeholders only for performers without a photo.
+artwork are supplied. Eventmate sale opened 16.12.2026. The organisers supplied the
+14-item programme on 22.12.2026 and the owner asked to publish it (23.12.2026).
 All six performers in one featured group (owner, 15.12.2026): the five
 musicians, then Геннадій Таранюк (spoken word). While no sale is open, the
 header «Квитки»/«Tickets» opens the word&music Eventmate profile (owner, 14.12.2026).
@@ -53,6 +53,47 @@ PRICE = '300 ₴'  # owner, 15.12.2026; no ticket link yet, so no structured off
 HOME_LINE = {
     'uk': 'Неділя, 16:00 · Tauvers Gallery International, вул. Ольгинська, 6 · 300 ₴',
     'en': 'Sunday, 16:00 · Tauvers Gallery International, 6 Olhynska St · 300 ₴',
+}
+PROGRAMME_LABEL = {'uk': 'Програма', 'en': 'Programme'}
+K, L, M, H, O = 0, 1, 2, 3, 4
+NAMES = {
+    'uk': ('Каріна Мікаелян', 'Лідія Глінська', 'Марія Попович', 'Юй Хаонань', 'Олена Молчанова'),
+    'en': ('Karina Mikaelian', 'Lidiia Hlinska', 'Mariia Popovych', 'Yu Haonan', 'Olena Molchanova'),
+}
+# composer, a fragment of the work, performers — in the supplied order
+PROGRAMME = {
+    'uk': [
+        ('Йоганн Себастьян Бах', '«Фантазія» до мінор', (K,)),
+        ('Джузеппе Верді', 'Caro nome che il mio cor', (L, K)),
+        ('Йоганн Себастьян Бах', '«Сициліана»', (K, O)),
+        ('Джоаккіно Россіні', 'Cruda sorte! Amor tiranno!', (M, K)),
+        ('Джузеппе Верді', 'De’ miei bollenti spiriti', (H, K)),
+        ('Шарль Гуно', 'Je veux vivre', (L, K)),
+        ('Костянтин Данькевич', '«Назар Стодоля»', (H, K)),
+        ('Каміль Сен-Санс', 'Mon cœur s’ouvre à ta voix', (M, K)),
+        ('Антоніо Вівальді', '«Largo», «Allegro», «Andante», «Allegro»', (K, O)),
+        ('Гаетано Доніцетті', 'O luce di quest’anima', (L, K)),
+        ('Пабло Соросабаль', 'із сарсуели «Господиня портової таверни»', (H, K)),
+        ('Жорж Бізе', 'L’amour est un oiseau rebelle', (M, K)),
+        ('Карл Філіпп Емануель Бах', '«Рондо»', (K, O)),
+        ('Джоаккіно Россіні', 'Duetto buffo di due gatti', (L, M, K)),
+    ],
+    'en': [
+        ('Johann Sebastian Bach', 'Fantasia in C minor', (K,)),
+        ('Giuseppe Verdi', 'Caro nome che il mio cor', (L, K)),
+        ('Johann Sebastian Bach', 'Siciliana', (K, O)),
+        ('Gioachino Rossini', 'Cruda sorte! Amor tiranno!', (M, K)),
+        ('Giuseppe Verdi', 'De’ miei bollenti spiriti', (H, K)),
+        ('Charles Gounod', 'Je veux vivre', (L, K)),
+        ('Kostiantyn Dankevych', '“Nazar Stodolia”', (H, K)),
+        ('Camille Saint-Saëns', 'Mon cœur s’ouvre à ta voix', (M, K)),
+        ('Antonio Vivaldi', '“Largo”, “Allegro”, “Andante”, “Allegro”', (K, O)),
+        ('Gaetano Donizetti', 'O luce di quest’anima', (L, K)),
+        ('Pablo Sorozábal', 'from the zarzuela “La tabernera del puerto”', (H, K)),
+        ('Georges Bizet', 'L’amour est un oiseau rebelle', (M, K)),
+        ('Carl Philipp Emanuel Bach', 'Rondo', (K, O)),
+        ('Gioachino Rossini', 'Duetto buffo di due gatti', (L, M, K)),
+    ],
 }
 PERFORMERS_LABEL = {'uk': 'Виконавці', 'en': 'Performers'}
 LISTING_TIME = {'uk': 'Нд · 16:00 · 300 ₴', 'en': 'Sun · 16:00 · 300 ₴'}
@@ -147,14 +188,28 @@ class December27Acceptance(unittest.TestCase):
                     self.assertEqual(subnav_ctas, [expected_ticket])
                     self.assertEqual(set(eventmate(next(doc.find('main')))), {expected_ticket})
                     cta = [(a.attrs.get('href'), normalized(a)) for a in hero.find('a') if 'btn' in classes(a) or 'btn-o' in classes(a)]
-                    self.assertEqual(cta, [(expected_ticket, BUY_LABEL[lang]), ('#artists', PERFORMERS_LABEL[lang])])
+                    self.assertEqual(cta, [(expected_ticket, BUY_LABEL[lang]), ('#program', PROGRAMME_LABEL[lang]),
+                                           ('#artists', PERFORMERS_LABEL[lang])])
 
-    def test_no_programme_section(self):
-        for prefix, _ in LANGS:
+    def test_supplied_programme_in_order_with_performers(self):
+        for prefix, lang in LANGS:
             for name, doc in self.pages(prefix).items():
                 with self.subTest(page=prefix + name):
-                    self.assertFalse([n for n in doc.find() if n.attrs.get('id') in {'program', 'programme'}])
-                    self.assertFalse([h for h in links(doc) if h in {'#program', '#programme'}])
+                    order = [n.attrs.get('id') for n in doc.find('section') if n.attrs.get('id') in
+                             {'about', 'program', 'artists', 'venue'}]
+                    self.assertEqual(order, ['about', 'program', 'artists', 'venue'])
+                    subnav = next(doc.find(cls='subnav'))
+                    self.assertEqual(links(next(subnav.find(cls='links'))), ['#about', '#program', '#artists', '#venue'])
+                    items = list(section(doc, 'program').find('li'))
+                    self.assertEqual(len(items), 14)
+                    for item, (composer, work, people) in zip(items, PROGRAMME[lang]):
+                        self.assertEqual(normalized(next(item.find(cls='who'))), composer)
+                        what = normalized(next(item.find(cls='what')))
+                        self.assertIn(work, what)
+                        names = [NAMES[lang][p] for p in people]
+                        joined = names[0] if len(names) == 1 else (
+                            ', '.join(names[:-1]) + (' та ' if lang == 'uk' else ' and ') + names[-1])
+                        self.assertTrue(what.endswith(joined), f'{composer}: {what}')
 
     def test_performers_in_supplied_order_with_roles_and_placeholders(self):
         for prefix, lang in LANGS:
