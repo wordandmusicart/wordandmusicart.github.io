@@ -63,11 +63,9 @@ class OctoberRolloverAcceptance(unittest.TestCase):
             named = Document(ROOT / prefix / CURRENT).root
             self.assertEqual([normalized(n) for n in current.find('h1')], [normalized(n) for n in named.find('h1')])
             self.assertEqual(facts(current), facts(named))
-            for identity in ('about', 'artists', 'venue'):
+            for identity in ('about', 'program', 'artists', 'venue'):
                 self.assertEqual(normalized(section(current, identity)), normalized(section(named, identity)))
             for doc in (current, named):
-                self.assertFalse([n for n in doc.find('section') if n.attrs.get('id') == 'program'],
-                                 'No programme was supplied: the empty block is not shown')
                 hero = next(doc.find('section', 'c-hero'))
                 self.assertEqual(list(hero.find(cls='poster-placeholder')), [])
                 imgs = list(hero.find('img'))
