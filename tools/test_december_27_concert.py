@@ -382,6 +382,28 @@ class December27Acceptance(unittest.TestCase):
                 self.assertIn('/' + prefix + ARCHIVED, links(archive))
                 self.assertNotIn('/' + prefix + SLUG, links(archive))
 
+    def test_every_programme_item_is_numbered(self):
+        """Owner, 23.12.2026: 01, 02… on every concert page, no empty column."""
+        pages = [p for p in ROOT.rglob('*.html') if 'class="prog"' in p.read_text(encoding='utf-8')]
+        self.assertGreaterEqual(len(pages), 10)
+        for path in pages:
+            with self.subTest(page=str(path.relative_to(ROOT))):
+                html = path.read_text(encoding='utf-8')
+                for body in re.findall(r'<ol class="prog">(.*?)</ol>', html, re.S):
+                    numbers = re.findall(r'<li><span class="n">(\d+)</span>', body)
+                    self.assertEqual(numbers, ['%02d' % (i + 1) for i in range(body.count('<li>'))])
+
+    def test_crumbs_and_archive_heading_stay_minimal(self):
+        """Owner, 23.12.2026: section link only; no YouTube link by «Минулі концерти»."""
+        for path in ROOT.rglob('*.html'):
+            html = path.read_text(encoding='utf-8')
+            for crumb in re.findall(r'<div class="crumbs[^"]*"><span class="muted">(.*?)</span>', html):
+                with self.subTest(page=str(path.relative_to(ROOT))):
+                    self.assertRegex(crumb, r'^<a href="[^"]+">[^<]+</a>$')
+        for prefix, _ in LANGS:
+            archive = section(Document(ROOT / prefix / 'concerts.html').root, 'archive')
+            self.assertNotIn('youtube', normalized(next(archive.find(cls='sec-head'))).lower())
+
     def test_november_29_page_stays_archived(self):
         for prefix, _ in LANGS:
             with self.subTest(page=prefix + ARCHIVED):

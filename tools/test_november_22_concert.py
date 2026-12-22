@@ -198,13 +198,13 @@ class November22Acceptance(unittest.TestCase):
                     [],
                     'Nothing is invented: Poulenc work titles are not specified in source',
                 )
-                self.assertEqual(normalized(poulenc_rows[0]), poulenc)
+                self.assertEqual(normalized(poulenc_rows[0]), '03 ' + poulenc)
 
-                self.assertFalse(
-                    [n for n in prog_sec.find(cls='n') if normalized(n)],
-                    'No numbered 01/02/03 design labels',
+                self.assertEqual(
+                    [normalized(n) for n in prog_sec.find(cls='n')],
+                    ['01', '02', '03'],
+                    'Programme items are numbered (owner, 23.12.2026)',
                 )
-                self.assertNotRegex(programme, r'\b0[1-9]\b')
 
                 names = [normalized(n) for n in section(doc, 'artists').find('h3')]
                 self.assertEqual(
