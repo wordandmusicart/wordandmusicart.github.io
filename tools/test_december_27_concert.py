@@ -408,14 +408,12 @@ class December27Acceptance(unittest.TestCase):
                         title = re.match(r'<b>([^<]+)</b>', work).group(1)
                         self.assertNotRegex(title, r', (?:слова|обробка|words by|arranged by) ')
 
-    def test_programme_text_uses_main_ink(self):
-        """Owner, 23.12.2026: performers in the main text colour, at every width."""
+    def test_programme_performers_use_description_colour(self):
+        """Owner, 23.12.2026: titles --ink; performers --ink2 like the description."""
         css = (ROOT / 'assets/site.css').read_text(encoding='utf-8')
-        rules = re.findall(r'([^{}]*\.prog \.(?:what|work)\b[^{}]*)\{([^{}]*)\}', css)
-        self.assertTrue(rules)
-        for selector, body in rules:
-            with self.subTest(rule=selector.strip()):
-                self.assertNotRegex(body, r'(?:^|;)\s*(?:color|opacity)\s*:')
+        colours = re.findall(r'(\.prog \.(?:what|work)[^{},]*)\{[^{}]*?(?<![-\w])color:([^;}]+)', css)
+        self.assertEqual(sorted(colours), [('.prog .what', 'var(--ink2)'), ('.prog .what b', 'var(--ink)')])
+        self.assertRegex(css, r'(?:^|[},\n])\s*\.text(?:,[^{}]*)?\{[^{}]*color:var\(--ink2\)')
 
     def test_crumbs_and_archive_heading_stay_minimal(self):
         """Owner, 23.12.2026: section link only; no YouTube link by «Минулі концерти»."""
