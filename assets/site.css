@@ -190,7 +190,7 @@ body:has(.hdr.is-hidden) .subnav ~ section[id]{scroll-margin-top:92px}
 .prog{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
 .prog li{display:grid;grid-template-columns:64px 5fr 5fr;column-gap:24px;align-items:baseline;padding:28px 0;border-bottom:1px solid var(--rule)}
 .prog .n{font-size:13px;color:var(--ink3)}.prog .who{font-size:36px;line-height:1.05}.prog .what{font-size:18px}
-.prog .work{display:block}.prog .work+.work{margin-top:16px}
+.prog .what b{font-weight:600}.prog .work{display:block}.prog .work+.work{margin-top:16px}
 .artists{padding-block:104px 112px;background:var(--paper2)}
 /* Flex keeps the columns and centres an incomplete last row (owner, 15.12.2026). */
 .people{display:flex;flex-wrap:wrap;justify-content:center;gap:56px 24px}

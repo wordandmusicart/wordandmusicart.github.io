@@ -393,6 +393,21 @@ class December27Acceptance(unittest.TestCase):
                     numbers = re.findall(r'<li><span class="n">(\d+)</span>', body)
                     self.assertEqual(numbers, ['%02d' % (i + 1) for i in range(body.count('<li>'))])
 
+    def test_every_programme_title_is_bold(self):
+        """Owner, 23.12.2026: work titles bold; performers and credits regular."""
+        pages = [p for p in ROOT.rglob('*.html') if 'class="prog"' in p.read_text(encoding='utf-8')]
+        self.assertGreaterEqual(len(pages), 10)
+        for path in pages:
+            html = path.read_text(encoding='utf-8')
+            for body in re.findall(r'<ol class="prog">(.*?)</ol>', html, re.S):
+                works = re.findall(r'<span class="(?:what|work)">(?!<span class="work">)(.*?)</span>', body, re.S)
+                self.assertTrue(works)
+                for work in works:
+                    with self.subTest(page=str(path.relative_to(ROOT)), work=work):
+                        self.assertRegex(work, r'^<b>[^<]+</b>(?:, [^<]+)?(?:<br>[^<]+)?$')
+                        title = re.match(r'<b>([^<]+)</b>', work).group(1)
+                        self.assertNotRegex(title, r', (?:слова|обробка|words by|arranged by) ')
+
     def test_crumbs_and_archive_heading_stay_minimal(self):
         """Owner, 23.12.2026: section link only; no YouTube link by «Минулі концерти»."""
         for path in ROOT.rglob('*.html'):
