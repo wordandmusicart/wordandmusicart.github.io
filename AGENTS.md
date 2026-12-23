@@ -112,8 +112,9 @@ change pass; if a test encodes an old owner decision, ask.
   The Відео page keeps the full description.
 - Programme lists (`.prog`): every work title is bold (`<b>…</b>` first in
   `.what` / `.work`); performers, lyricists and arrangers stay regular, on
-  every concert page, UA and EN. Performers use the main text colour
-  `--ink` at every width, never grey (owner, 23.12.2026; design-system §5).
+  every concert page, UA and EN. For contrast titles are `--ink`,
+  performers and credits `--ink2` like the concert description (`.text`), at
+  every width (owner, 23.12.2026; design-system §5).
 - Performers: see design-system §5 (main performers 4:5 tiles, students
   circles, host after students). Under a name only the role from
   `assets/artists.json`, identical on every page (artists, programmes,
