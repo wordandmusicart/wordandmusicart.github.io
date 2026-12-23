@@ -110,6 +110,9 @@ change pass; if a test encodes an old owner decision, ask.
   «на вас чекають», «зустрінеться», «перестане»). Older 2023–2024 pages without
   `#about` keep their past-tense summary in `.c-hero`. Nothing beside the video.
   The Відео page keeps the full description.
+- Programme lists (`.prog`): every work title is bold (`<b>…</b>` first in
+  `.what` / `.work`); performers, lyricists and arrangers stay regular, on
+  every concert page, UA and EN (owner, 23.12.2026; design-system §5).
 - Performers: see design-system §5 (main performers 4:5 tiles, students
   circles, host after students). Under a name only the role from
   `assets/artists.json`, identical on every page (artists, programmes,
