@@ -25,6 +25,11 @@ rusanivsky.com does:
   use displayed dimensions. The original JPEG and its metadata stay unchanged.
 - Every `<img>` (and `<source>`) gets a hand-written `sizes` that matches
   its layout, e.g. `sizes="(max-width:900px) 100vw, 40vw"`.
+- Every `<img>` carries `width` and `height` of its master, so its place is
+  reserved before it loads.
+- The picture the first screen is made of (concert poster, first video, first
+  photo of a gallery) has `fetchpriority="high"` and no `loading="lazy"`;
+  every other picture below the fold stays lazy.
 - `python3 tools/images.py --check` fails if a variant, `srcset` or `sizes`
   is missing, or a variant has lost the master's metadata. The deploy workflow runs it, so a broken image blocks the
   deploy.
