@@ -25,6 +25,13 @@ rusanivsky.com does:
   use displayed dimensions. The original JPEG and its metadata stay unchanged.
 - Every `<img>` (and `<source>`) gets a hand-written `sizes` that matches
   its layout, e.g. `sizes="(max-width:900px) 100vw, 40vw"`.
+- Every `<img>` written in a page carries the `width` and `height` of its
+  master, so its place is reserved before it loads.
+- The first picture of a concert, video or photo page has
+  `fetchpriority="high"` and no `loading="lazy"`. Pictures further down any
+  page are lazy.
+- `assets/header.js` asks the browser to fetch the next page while the pointer
+  rests on its link (speculation rules); images and tickets are left out.
 - `python3 tools/images.py --check` fails if a variant, `srcset` or `sizes`
   is missing, or a variant has lost the master's metadata. The deploy workflow runs it, so a broken image blocks the
   deploy.

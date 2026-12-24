@@ -332,3 +332,20 @@
   reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) clearSplash(); });
   window.addEventListener('pageshow', e => { if (e.persisted) clearSplash(); });
 })();
+
+/* The next page of the site is fetched while the pointer rests on its link,
+   so it opens at once. Documents only: photos and tickets are left alone. */
+(() => {
+  if (!HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) return;
+  const rules = document.createElement('script');
+  rules.type = 'speculationrules';
+  rules.textContent = JSON.stringify({ prefetch: [{
+    where: { and: [
+      { href_matches: '/*' },
+      { not: { href_matches: '/assets/*' } },
+      { not: { selector_matches: '[download], [target="_blank"], [data-lb]' } }
+    ] },
+    eagerness: 'moderate'
+  }] });
+  document.head.append(rules);
+})();
