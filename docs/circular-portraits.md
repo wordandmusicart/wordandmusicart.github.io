@@ -163,3 +163,9 @@ Lytvynenko and Mramornova, as much of it as the tile frame takes in. It was
 restored from the original photographs with the framing unchanged. In Mramornova's photograph
 a second instrument stands behind; the owner had it removed, only the one she
 plays stays.
+
+Owner corrections — 25 December 2026. Lytvynenko was too small beside the
+others: crop (1735,1190,1740), 18 % larger, head equal to Mramornova and
+Shvets. Her eyes sit at 0.42, lower than the standard, because a higher frame
+would cut the hair. Miao Xinyue was too large: crop (240,102,670), 9 %
+smaller. A wider frame would leave more than 8 % of air above her head.

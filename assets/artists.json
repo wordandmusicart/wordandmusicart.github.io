@@ -694,12 +694,12 @@
       "height": 1254,
       "circle": {
         "src": "/assets/img/circles/miao-xinyue.webp",
-        "size": 611
+        "size": 670
       },
       "crop": {
-        "x": 260,
-        "y": 115,
-        "size": 611
+        "x": 240,
+        "y": 102,
+        "size": 670
       }
     },
     "directory_visible": false
@@ -1004,7 +1004,7 @@
     ],
     "portrait": {
       "src": "/assets/img/iryna-lytvynenko-portrait-20261003.jpg",
-      "source": "KR/Production/Photography/2024/20240608_Дороги_кохання/20240608-162236-A.jpg; owner confirmed the identification 2026-10-03; original JPEG preserved byte-for-byte, crop only; owner rejected the background-heavy circle 2026-10-04: tighter profile circle (1500,1080,1800) centred on the complete head with less right wall; original and 4:5 programme framing preserved",
+      "source": "KR/Production/Photography/2024/20240608_Дороги_кохання/20240608-162236-A.jpg; owner confirmed the identification 2026-10-03; original JPEG preserved byte-for-byte, crop only; owner rejected the background-heavy circle 2026-10-04: tighter profile circle (1500,1080,1800) centred on the complete head with less right wall; original and 4:5 programme framing preserved; owner asked for a larger circle 2026-12-25: head matches the other profiles, eye line 0.42 because the hair must not be cut",
       "width": 7605,
       "height": 5070,
       "circle": {
@@ -1012,9 +1012,9 @@
         "size": 960
       },
       "crop": {
-        "x": 1556,
-        "y": 1176,
-        "size": 2049
+        "x": 1735,
+        "y": 1190,
+        "size": 1740
       },
       "tile": {
         "src": "/assets/img/tiles/iryna-lytvynenko.webp",
