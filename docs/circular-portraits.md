@@ -133,3 +133,16 @@ Owner corrections — 6 October 2026:
   (730, 320, 1121) to eliminate rightward offset caused by facial detector bias on her
   turned head, balancing hair curls on left and right and optically centring the silhouette.
 
+
+Owner decision — 25 December 2026: every circle on the site (43 artists and two
+team members) is reframed to 2–7 % air above the head and eyes at 35–38 % and
+stands on one light grey-blue background (Gallery Daylight) in both themes.
+A dark variant was tried and rejected the same day. Cut-outs: Photoshop Remove
+Background + Enhance edge; red curtain spill removed from hair edges only.
+Faces are not retouched. 4:5 tiles, posters and photographs keep their own
+background. Exceptions: Alona Makhinia's photograph ends at the crown, so her
+circle starts there; Miao Xinyue and Iryna Shelest sit slightly higher
+(eyes 34 %); tall or loose hair (Hrevtsova, Holenach,
+Terentiev, Maliovanyi and a few others) leaves 1–2 % above it; the stage
+microphone in front of Nykyta Naumov is part of the photograph and stays; the cut camera at the edge of Kyrylo Rusanivsky's circle is
+painted out as shirt fabric. This supersedes the earlier circle crops above.

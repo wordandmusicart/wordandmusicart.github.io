@@ -58,10 +58,7 @@ CIRCULAR = {'heartstrings': {'oleksandr-vostriakov'}}
 
 def circle_tile(a, lang):
     circle = photograph(a, lang)
-    p = a['portrait']
-    crop = p.get('circle_crop', p['crop'])
-    scale = p['width'] / crop['size']
-    sizes = f'(max-width:900px) {45*scale:.1f}vw, {23*scale:.1f}vw'
+    sizes = '(max-width:900px) 45vw, 23vw'
     circle = re.sub(r'sizes="[^"]*"', f'sizes="{sizes}"', circle)
     return '<div class="ph performer-poster-detail performer-circle-detail">' + circle + '</div>'
 
@@ -78,7 +75,7 @@ def tile(a, lang):
         circle = re.sub(r'sizes="[^"]*"', f'sizes="{sizes}"', circle)
         return '<div class="ph performer-poster-detail">' + circle + '</div>'
     x, y, width = p.get('programme_crop') or TILES[a['id']]
-    image = re.search(r'<img .*?>', photograph(a, lang))[0]
+    image = re.search(r'<img .*?>', photograph(a, lang, original=True))[0]
     style = (f'width:{p["width"]/width*100:.5f}%;height:auto;max-width:none;'
              f'left:{-x/width*100:.5f}%;top:{-y/(width*1.25)*100:.5f}%')
     image = re.sub(r'style="[^"]*"', f'style="{style}"', image)

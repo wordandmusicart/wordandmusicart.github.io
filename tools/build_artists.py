@@ -21,10 +21,21 @@ COPY = {
 def local(source, lang):
     return '/' + ('en/' if lang == 'en' else '') + source.lstrip('/')
 
-def photograph(a, lang, featured=False):
+def circle(a, lang):
+    """Finished circle: cut out on the shared light background (design-system §6)."""
+    c = a['portrait']['circle']
+    base = c['src'].rsplit('.', 1)[0]
+    srcset = (f'{base}-480.webp 480w, ' if c['size'] > 480 else '') + f'{c["src"]} {c["size"]}w'
+    return (f'<span class="artist-portrait"><img src="{ESC(c["src"])}" srcset="{ESC(srcset)}" sizes="168px" '
+            f'alt="{ESC(a["name"][lang])}" width="{c["size"]}" height="{c["size"]}" loading="lazy" decoding="async" draggable="false"></span>')
+
+def photograph(a, lang, featured=False, original=False):
+    """The circle by default; original=True keeps the untouched photograph (4:5 tiles)."""
     p = a['portrait']
     if not p:
         return '<span class="artist-portrait artist-placeholder" aria-hidden="true"></span>'
+    if 'circle' in p and not featured and not original:
+        return circle(a, lang)
     label = p.get('label', {}).get(lang, a['name'][lang])
     alt = a['name'][lang] + (' — ' + label if 'label' in p else '')
     style = ''

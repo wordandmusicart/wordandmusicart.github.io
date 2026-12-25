@@ -31,10 +31,14 @@
       "position": "50% 20%",
       "width": 4498,
       "height": 6748,
+      "circle": {
+        "src": "/assets/img/circles/hennadii-taraniuk.webp",
+        "size": 960
+      },
       "circle_crop": {
-        "x": 1355,
-        "y": 1530,
-        "size": 1800
+        "x": 1306,
+        "y": 1514,
+        "size": 1898
       }
     }
   },
@@ -62,10 +66,14 @@
       "source": "Owner-supplied portrait, 2026-10-02; conservative AI sharpness and skin-tone restoration requested 2026-10-03; original JPEG preserved",
       "width": 1045,
       "height": 1505,
+      "circle": {
+        "src": "/assets/img/circles/anzhelina-shvachka.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 0,
-        "y": 56.486486486486484,
-        "size": 1045
+        "x": 14,
+        "y": 46,
+        "size": 997
       },
       "programme_crop": [
         0,
@@ -95,11 +103,16 @@
       "source": "Owner-supplied portrait, 2 October 2026",
       "width": 3360,
       "height": 5040,
+      "circle": {
+        "src": "/assets/img/circles/liliia-hrevtsova.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 1275,
-        "y": 1025,
-        "size": 1000
-      }
+        "x": 1295,
+        "y": 1061,
+        "size": 1004
+      },
+      "face_rotation": -10
     }
   },
   {
@@ -121,10 +134,14 @@
       "source": "https://www.opera.com.ua/en/persons/operna-trupa-solisti-basso/sergii-magera; technical brightness, colour and clarity enhancement with ImageGen, 2026-10-03; original preserved. Owner correction, 2026-10-06: horizontal facial centre and eye position judged in same-size before/after circles against Ponomarenko. Slightly enlarge complete head and retain shoulders. Original image and 4:5 programme framing preserved.",
       "width": 1122,
       "height": 1402,
+      "circle": {
+        "src": "/assets/img/circles/serhii-mahera.webp",
+        "size": 803
+      },
       "crop": {
-        "x": 130,
-        "y": 32,
-        "size": 860
+        "x": 164,
+        "y": 73,
+        "size": 803
       },
       "programme_crop": [
         0,
@@ -152,10 +169,14 @@
       "source": "photo/winter-extravaganza.html",
       "width": 2400,
       "height": 3600,
+      "circle": {
+        "src": "/assets/img/circles/anastasiia-povazhna.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 675,
-        "y": 601,
-        "size": 1011
+        "x": 608,
+        "y": 617,
+        "size": 1117
       }
     }
   },
@@ -181,10 +202,14 @@
       "source": "KR/Production/Photography/2025/20251115-2_Осіннє_побачення/20251115-164532-A.jpg Owner correction, 2026-10-06: horizontal facial centre and eye position judged in same-size before/after circles against Ponomarenko. Raise and centre face, preserve head and shoulders. Original image and 4:5 programme framing preserved.",
       "width": 7728,
       "height": 5152,
+      "circle": {
+        "src": "/assets/img/circles/valentyna-frolova.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 2915,
-        "y": 735,
-        "size": 1720
+        "x": 2895,
+        "y": 770,
+        "size": 1703
       }
     }
   },
@@ -207,10 +232,14 @@
       "source": "photo/winter-extravaganza.html",
       "width": 2400,
       "height": 3600,
+      "circle": {
+        "src": "/assets/img/circles/kateryna-yasenchuk.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 350,
-        "y": 40,
-        "size": 2050
+        "x": 108,
+        "y": 95,
+        "size": 2379
       }
     }
   },
@@ -233,10 +262,14 @@
       "source": "Named Concert.ua profile; source and preserved image documented in docs/on-the-wings-of-love-source.md Owner correction, 2026-10-06: horizontal facial centre and eye position judged in same-size before/after circles against Ponomarenko. Move facial mass left without changing scale. Original image and 4:5 programme framing preserved.",
       "width": 1920,
       "height": 1080,
+      "circle": {
+        "src": "/assets/img/circles/maksym-hara.webp",
+        "size": 846
+      },
       "crop": {
-        "x": 535,
-        "y": 0,
-        "size": 860
+        "x": 512,
+        "y": 2,
+        "size": 846
       }
     }
   },
@@ -265,10 +298,14 @@
       "position": "50% 20%",
       "width": 2400,
       "height": 3600,
+      "circle": {
+        "src": "/assets/img/circles/mariia-popovych.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 515,
-        "y": 585,
-        "size": 1400
+        "x": 632,
+        "y": 682,
+        "size": 1259
       }
     }
   },
@@ -290,10 +327,14 @@
       "src": "/assets/img/taras-kapran-portrait-20230818.jpg",
       "width": 4324,
       "height": 5120,
+      "circle": {
+        "src": "/assets/img/circles/taras-kapran.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 624,
-        "y": 0,
-        "size": 3700
+        "x": 715,
+        "y": -32,
+        "size": 3631
       },
       "programme_crop": [
         228,
@@ -323,10 +364,14 @@
       "source": "KR/Production/Photography/2025/20250416-2_Stabat_Mater/20250416-190508-A.jpg; owner confirmed the identification 2026-10-03; original JPEG preserved byte-for-byte, crop only",
       "width": 5148,
       "height": 7722,
+      "circle": {
+        "src": "/assets/img/circles/nataliia-skrynnyk.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 1250,
-        "y": 1130,
-        "size": 2700
+        "x": 1218,
+        "y": 1187,
+        "size": 2809
       },
       "programme_crop": [
         800,
@@ -354,10 +399,14 @@
       "source": "photo/winter-extravaganza.html",
       "width": 2400,
       "height": 3600,
+      "circle": {
+        "src": "/assets/img/circles/ihor-povazhnyi.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 595,
-        "y": 50,
-        "size": 1300
+        "x": 536,
+        "y": 100,
+        "size": 1422
       }
     }
   },
@@ -381,10 +430,14 @@
       "source": "Owner-identified Google Drive original 2023-08-13 22.19.43-2.jpg; PSD content under JPG filename, decoded to web JPEG without retouching; original preserved.",
       "width": 4500,
       "height": 4500,
+      "circle": {
+        "src": "/assets/img/circles/hanna-semets.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 50,
-        "y": 0,
-        "size": 3700
+        "x": -207,
+        "y": -157,
+        "size": 4275
       }
     }
   },
@@ -409,10 +462,14 @@
       "source": "photo/winter-extravaganza.html; owner requested optical horizontal centring 2026-10-06: shifted crop from (663,320,1121) to (730,320,1121) to balance curls and centre the head silhouette, eliminating rightward offset; original image and 4:5 programme framing unchanged. Owner correction, 2026-10-06: horizontal facial centre and eye position judged in same-size before/after circles against Ponomarenko. Raise head and reduce crown clearance; keep curls. Original image and 4:5 programme framing preserved.",
       "width": 2400,
       "height": 3599,
+      "circle": {
+        "src": "/assets/img/circles/yelyzaveta-bielous.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 700,
-        "y": 380,
-        "size": 1121
+        "x": 676,
+        "y": 368,
+        "size": 1177
       }
     }
   },
@@ -439,10 +496,14 @@
       "source": "photo/winter-extravaganza.html",
       "width": 2400,
       "height": 3600,
+      "circle": {
+        "src": "/assets/img/circles/oleksandr-ponomarenko.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 650,
-        "y": 575,
-        "size": 1200
+        "x": 672,
+        "y": 623,
+        "size": 1075
       }
     }
   },
@@ -468,10 +529,14 @@
       "source": "photo/winter-extravaganza.html",
       "width": 2400,
       "height": 3600,
+      "circle": {
+        "src": "/assets/img/circles/oleksandr-vostriakov.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 585,
-        "y": 370,
-        "size": 1150
+        "x": 571,
+        "y": 379,
+        "size": 1226
       }
     }
   },
@@ -496,10 +561,14 @@
       "source": "photo/winter-extravaganza.html",
       "width": 2400,
       "height": 3601,
+      "circle": {
+        "src": "/assets/img/circles/daria-pohorila.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 710,
-        "y": 460,
-        "size": 1120
+        "x": 675,
+        "y": 483,
+        "size": 1105
       }
     }
   },
@@ -524,10 +593,14 @@
       "src": "/assets/img/lidiia-hlinska-portrait-tone-20261004.jpg",
       "width": 4284,
       "height": 5712,
+      "circle": {
+        "src": "/assets/img/circles/lidiia-hlinska.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 1020,
-        "y": 920,
-        "size": 1900
+        "x": 1000,
+        "y": 1031,
+        "size": 1944
       },
       "source": "Owner-supplied photograph IMG_7982 (iPhone 15 Plus, 2026-06-04), owner-retouched IMG_7982.psd flattened to JPEG with metadata kept except GPS, 2026-10-03. Replaces the AI-enhanced performance crop. Originals: Google Drive 03_Вебсайт/01_Оригінали_медіа/Портрети. Owner requested contrast and sharpness correction, 2026-10-04. Photoshop Brightness 0 / Contrast +14 and Unsharp Mask 60%, radius 1.1 px, threshold 3 on a duplicated layer; full 4284x5712 framing and original JPEG preserved (SHA256 db146d9e9ae68219d6338137fb6c40e64142c4e8ed6acdc4d78eae9f74e2d2d8). Layered PSD preserved with originals. ImageGen preview rejected because it reconstructed details. Owner rejected the wide circle on 2026-10-04. Tighter circle (1020, 920, 1900) optically centres the tilted head, reduces the left wall and preserves curls; face_rotation=20 is analysis-only to detect the tilted head, not the background sculpture.",
       "face_rotation": 20,
@@ -559,10 +632,14 @@
       "source": "User-attributed performance source; conservative AI crop and technical enhancement, 2026-10-03. See docs/portrait-sources-20261003.md.; technical brightness, colour and clarity enhancement with ImageGen, 2026-10-03; original preserved.",
       "width": 1254,
       "height": 1254,
+      "circle": {
+        "src": "/assets/img/circles/miao-xinyue.webp",
+        "size": 611
+      },
       "crop": {
-        "x": 160.0,
-        "y": 70.0,
-        "size": 800.0
+        "x": 260,
+        "y": 115,
+        "size": 611
       }
     },
     "directory_visible": false
@@ -588,10 +665,14 @@
       "source": "Owner-supplied IMG_2991.JPG, identified as Anastasiia Dovbius on 2026-10-06. Original preserved byte-for-byte in 03_Вебсайт/01_Оригінали_медіа/Портрети. Circle computed with tools/portrait_crop.py and visually compared with Ponomarenko. Original photograph has limited space above hair; crop is constrained at y=0 without adding background. Independent same-size visual review selected (910,0,3250): the initial detector square (644,0,3516) shifted the head right; source right-edge constraint requires an 8% tighter square to optically centre the head while keeping shoulders and matching Ponomarenko. A 3030px square was rejected as too large a head. Owner correction, 2026-10-06: horizontal facial centre and eye position judged in same-size before/after circles against Ponomarenko. Move face left; original right-edge constraint requires a 3030px square. Original image and 4:5 programme framing preserved. Owner micro-correction, 2026-10-06 23:14: move face very slightly left; circle (1180,0,2980), 1.7% tighter because previous right edge already matched source boundary. Original and 4:5 view unchanged.",
       "width": 4160,
       "height": 6240,
+      "circle": {
+        "src": "/assets/img/circles/anastasiia-dovbius.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 1180,
-        "y": 0,
-        "size": 2980
+        "x": 1089,
+        "y": -91,
+        "size": 3297
       }
     }
   },
@@ -614,10 +695,14 @@
       "source": "User-attributed performance source; conservative AI crop and technical enhancement, 2026-10-03. See docs/portrait-sources-20261003.md.",
       "width": 1254,
       "height": 1254,
+      "circle": {
+        "src": "/assets/img/circles/nykyta-naumov.webp",
+        "size": 880
+      },
       "crop": {
-        "x": 30,
-        "y": 0,
-        "size": 1000
+        "x": 100,
+        "y": 24,
+        "size": 880
       }
     },
     "directory_visible": false
@@ -647,10 +732,14 @@
       "source": "photo/winter-extravaganza.html",
       "width": 2400,
       "height": 3600,
+      "circle": {
+        "src": "/assets/img/circles/nataliia-shmelova.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 0,
-        "y": 0,
-        "size": 2400
+        "x": -40,
+        "y": 42,
+        "size": 2503
       }
     }
   },
@@ -677,10 +766,14 @@
       "position": "50% 0%",
       "width": 5149,
       "height": 7724,
+      "circle": {
+        "src": "/assets/img/circles/mykola-chykarenko.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 1304,
-        "y": 555,
-        "size": 2701
+        "x": 1312,
+        "y": 666,
+        "size": 2461
       },
       "programme_crop": [
         850,
@@ -708,10 +801,14 @@
       "source": "JPEG portrait of Dmytro Terentiev supplied and identified by the owner on Desktop, 2026-10-06. Original preserved in Vivre, Aimer, Rêver materials.",
       "width": 4484,
       "height": 5612,
+      "circle": {
+        "src": "/assets/img/circles/dmytro-terentiev.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 1216,
-        "y": 589,
-        "size": 2044
+        "x": 1138,
+        "y": 640,
+        "size": 2162
       },
       "programme_crop": [
         700,
@@ -740,10 +837,14 @@
       "source": "Owner-provided concert screenshot enhanced via AI to high-resolution master, 2026-10-04; owner rejected oversized low profile framing, 2026-10-05: widened circle (160,248,270), balanced the complete head silhouette, retained hair clearance, shoulders and space toward the gaze. Profile judged visually beside peers because frontal detection gives false matches; existing source image and programme tile (0,40,896) unchanged.",
       "width": 896,
       "height": 1200,
+      "circle": {
+        "src": "/assets/img/circles/viktoriia-mramornova.webp",
+        "size": 241
+      },
       "crop": {
-        "x": 160,
-        "y": 248,
-        "size": 270
+        "x": 184,
+        "y": 275,
+        "size": 241
       },
       "programme_crop": [
         0,
@@ -771,10 +872,14 @@
       "source": "User-attributed performance source; conservative AI crop and technical enhancement, 2026-10-03. See docs/portrait-sources-20261003.md.",
       "width": 1122,
       "height": 1402,
+      "circle": {
+        "src": "/assets/img/circles/viktoriia-shvets.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 0,
-        "y": 0,
-        "size": 1122
+        "x": 134,
+        "y": 79,
+        "size": 975
       }
     }
   },
@@ -797,10 +902,14 @@
       "source": "Owner-identified photograph, 2026-10-03; 2023-08-17 11.26-2.jpg, matching the supplied Photoshop document preview; original JPEG preserved byte-for-byte; restored approved framing (1000, 540, 2150) preserving head crown, hair margin and optical balance",
       "width": 4834,
       "height": 6042,
+      "circle": {
+        "src": "/assets/img/circles/makar-rusanivskyi.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 1000,
-        "y": 540,
-        "size": 2150
+        "x": 1148,
+        "y": 650,
+        "size": 2025
       },
       "programme_crop": [
         0,
@@ -828,10 +937,14 @@
       "source": "KR/Production/Photography/2024/20240608_Дороги_кохання/20240608-162236-A.jpg; owner confirmed the identification 2026-10-03; original JPEG preserved byte-for-byte, crop only; owner rejected the background-heavy circle 2026-10-04: tighter profile circle (1500,1080,1800) centred on the complete head with less right wall; original and 4:5 programme framing preserved",
       "width": 7605,
       "height": 5070,
+      "circle": {
+        "src": "/assets/img/circles/iryna-lytvynenko.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 1500,
-        "y": 1080,
-        "size": 1800
+        "x": 1556,
+        "y": 1176,
+        "size": 2049
       },
       "programme_crop": [
         1120,
@@ -859,10 +972,14 @@
       "source": "KR/Production/Photography/2025/20250416-2_Stabat_Mater/20250416-190636-A.jpg; owner confirmed the identification 2026-10-03; original JPEG preserved byte-for-byte, crop only; owner requested fix 2026-10-04: corrected sunken head and over-tight framing to balanced circular crop (1280, 860, 2500) with 11% headroom, natural shoulders, neutral background, and shared 0.41 face scale; source JPEG and programme 4:5 framing unchanged",
       "width": 5147,
       "height": 7720,
+      "circle": {
+        "src": "/assets/img/circles/polina-burakova.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 1280,
-        "y": 860,
-        "size": 2500
+        "x": 1459,
+        "y": 990,
+        "size": 2197
       },
       "programme_crop": [
         960,
@@ -891,10 +1008,14 @@
       "source": "photo/winter-extravaganza.html",
       "width": 2400,
       "height": 3600,
+      "circle": {
+        "src": "/assets/img/circles/albina-holenach.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 375,
-        "y": 620,
-        "size": 1000
+        "x": 379,
+        "y": 662,
+        "size": 1036
       }
     }
   },
@@ -917,11 +1038,16 @@
       "source": "Owner-supplied portrait documented in docs/on-the-wings-of-love-source.md",
       "width": 682,
       "height": 1024,
+      "circle": {
+        "src": "/assets/img/circles/iryna-shelest.webp",
+        "size": 361
+      },
       "crop": {
-        "x": 140,
-        "y": 105,
-        "size": 440
-      }
+        "x": 173,
+        "y": 123,
+        "size": 361
+      },
+      "face_rotation": 25
     }
   },
   {
@@ -943,10 +1069,14 @@
       "source": "Owner-supplied portrait documented in docs/on-the-wings-of-love-source.md; owner requested optical horizontal centring of the tilted head, 2026-10-05: circle (150,200,350) restores the previous horizontal centre after widening had shifted it by 26 source pixels. Circle size and vertical framing remain unchanged; original JPEG preserved. Judged at equal size and on the full portrait sheet. Owner correction, 2026-10-06: horizontal facial centre and eye position judged in same-size before/after circles against Ponomarenko. Raise head and centre face, reduce excess crown clearance. Original image and 4:5 programme framing preserved. Owner correction, 2026-10-06 23:05: detector-centred tilted face was visually left of circle; shift image right by 28 source pixels (crop x=150) at unchanged scale and height. Same-size optical comparison, full-circle head and shoulders independently reviewed; x140 rejected as slightly right-weighted.",
       "width": 682,
       "height": 1024,
+      "circle": {
+        "src": "/assets/img/circles/yuliia-pavlovska.webp",
+        "size": 370
+      },
       "crop": {
-        "x": 150,
-        "y": 215,
-        "size": 350
+        "x": 142,
+        "y": 223,
+        "size": 370
       }
     }
   },
@@ -969,10 +1099,14 @@
       "source": "Owner-supplied 20260520_131322.jpg, identified as Karina Lysak, 3 October 2026; original JPEG bytes and EXIF preserved",
       "width": 3060,
       "height": 4080,
+      "circle": {
+        "src": "/assets/img/circles/karina-lysak.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 610,
-        "y": 570,
-        "size": 1420
+        "x": 649,
+        "y": 665,
+        "size": 1332
       }
     }
   },
@@ -995,10 +1129,14 @@
       "source": "Owner-supplied identified portrait; AI studio head-and-shoulders restyle explicitly requested 2026-10-03; original preserved",
       "width": 1254,
       "height": 1254,
+      "circle": {
+        "src": "/assets/img/circles/oleksii-maliovanyi.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 107,
-        "y": 68,
-        "size": 1060
+        "x": 62,
+        "y": 62,
+        "size": 1155
       }
     }
   },
@@ -1020,10 +1158,14 @@
       "src": "/assets/img/deng-yajuan-portrait-20261003-confirmed.jpg",
       "width": 5034,
       "height": 7551,
+      "circle": {
+        "src": "/assets/img/circles/den-yatsziuen.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 1840,
-        "y": 1620,
-        "size": 1850
+        "x": 1696,
+        "y": 1639,
+        "size": 2145
       },
       "source": "Original 20240608-162637-A.jpg; user directly identified the supplied photograph, 2026-10-03. Original photo preserved, crop only.; full circular-portrait review 2026-10-04: tightened and optically centred the head, retained crown and native pose, reduced background and torso; source JPEG unchanged"
     },
@@ -1047,10 +1189,14 @@
       "src": "/assets/img/anna-bielanova-portrait-20261003-confirmed.jpg",
       "width": 5152,
       "height": 7728,
+      "circle": {
+        "src": "/assets/img/circles/anna-bielanova.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 850,
-        "y": 400,
-        "size": 3300
+        "x": 696,
+        "y": 451,
+        "size": 3405
       },
       "source": "Original 20240608-163700-A.jpg; user directly identified the supplied photograph, 2026-10-03. Original photo preserved, crop only."
     },
@@ -1075,10 +1221,14 @@
       "source": "photo/autumn-rendezvous.html; performance photograph from Autumn Rendezvous concert, 2025-11-15; corrected over-tight and displaced crop to detector-verified standard (1092, 234, 570) centering the face (cx 0.50), restoring 13% headroom above hair crown, showing shoulders and collar, and setting face scale to 0.46 matching Ponomarenko; original WebP unchanged",
       "width": 2400,
       "height": 1600,
+      "circle": {
+        "src": "/assets/img/circles/vadym-humennyi.webp",
+        "size": 580
+      },
       "crop": {
-        "x": 1099,
-        "y": 260,
-        "size": 560
+        "x": 1103,
+        "y": 263,
+        "size": 580
       }
     }
   },
@@ -1101,10 +1251,14 @@
       "source": "Owner-supplied portrait photo_2026-10-19_21-42-23 Topaz Gigapixel 4x scale.jpg on Desktop, 19 October 2026; circular crop (632, 202, 2291) computed per design-system §6 (w=0.46, cx=0.50, eye=0.42); original JPEG preserved byte-for-byte in Google Drive word&music/03_Вебсайт/01_Оригінали_медіа/Портрети",
       "width": 3252,
       "height": 5120,
+      "circle": {
+        "src": "/assets/img/circles/viktoriia-kareva.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 632,
-        "y": 202,
-        "size": 2291
+        "x": 497,
+        "y": 331,
+        "size": 2331
       }
     }
   },
@@ -1127,10 +1281,14 @@
       "source": "Owner-supplied portrait photo_2026-10-19_15-15-26 Topaz Gigapixel 4x scale.jpg on Desktop, 19 October 2026; circular crop (248, 43, 2495) computed per design-system §6 (w=0.45, cx=0.50, eye=0.42); original JPEG preserved byte-for-byte in Google Drive word&music/03_Вебсайт/01_Оригінали_медіа/Портрети",
       "width": 3076,
       "height": 5120,
+      "circle": {
+        "src": "/assets/img/circles/mariia-livenko.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 248,
-        "y": 43,
-        "size": 2495
+        "x": 314,
+        "y": 200,
+        "size": 2441
       }
     }
   },
@@ -1153,10 +1311,14 @@
       "source": "Owner-supplied Desktop/nikiforovo_s Firefly Upscaler 2 4x scale.jpg, 14 November 2026. Original preserved on Desktop; source has limited space above the hair. Separate circular and full 4:5 programme views. Circle expanded from detector proposal 1125 to full available width 1200 after equal-size comparison with Ponomarenko: reduces whole-head scale, preserves hair and shoulders; no further top space exists in the supplied photograph.",
       "width": 1200,
       "height": 1500,
+      "circle": {
+        "src": "/assets/img/circles/oleksandr-nikiforov.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 0,
-        "y": 0,
-        "size": 1200
+        "x": -45,
+        "y": 5,
+        "size": 1143
       },
       "programme_crop": [
         0,
@@ -1185,10 +1347,14 @@
       "source": "Owner-supplied and identified Desktop/Formal Portrait in Ornate Room Firefly Upscaler 2 4x scale.jpg, 17 November 2026. Renamed to Юй Хаонань.jpg and preserved byte-for-byte in 03 Вебсайт/01 Оригінали медіа/Портрети. Circle computed per design-system §6, then shifted down slightly for less headroom per owner request (17 Nov 2026); separate 4:5 programme tile tightened to match co-performers' head scale (owner request, 15 December 2026).",
       "width": 4344,
       "height": 5792,
+      "circle": {
+        "src": "/assets/img/circles/yu-haonan.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 1113,
-        "y": 725,
-        "size": 2151
+        "x": 1133,
+        "y": 748,
+        "size": 2133
       },
       "programme_crop": [
         660,
@@ -1216,10 +1382,14 @@
       "source": "Owner-supplied IMG_1403.HEIC (15 December 2026), composited on custom Gallery Daylight background with subtle teeth whitening and owner Hue/Saturation adjustment in Adobe Photoshop; layered PSD and full-resolution sRGB JPEG (GPS removed) saved in 03 Вебсайт/01 Оригінали медіа/Портрети/Каріна Мікаелян.psd and Каріна Мікаелян.jpg, byte-identical JPEG in assets/img/karina-mikaelian.jpg; circle crop computed per design-system §6 and separate 4:5 programme tile framing.",
       "width": 4284,
       "height": 5712,
+      "circle": {
+        "src": "/assets/img/circles/karina-mikaelian.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 984,
-        "y": 1647,
-        "size": 2421
+        "x": 869,
+        "y": 1674,
+        "size": 2663
       },
       "programme_crop": [
         520,
@@ -1247,10 +1417,14 @@
       "source": "Owner-supplied IMG_1411.HEIC (15 December 2026), composited on a custom minimalist Gallery Daylight background in Adobe Photoshop (BG — Gallery Daylight + BG Matte Wall Texture + BG Fine Grain); layered PSD and full-resolution sRGB JPEG (GPS removed) saved in 03 Вебсайт/01 Оригінали медіа/Портрети/Олена Молчанова.psd and Олена Молчанова.jpg, byte-identical JPEG in assets/img/olena-molchanova.jpg; circle crop computed per design-system §6 and separate 4:5 programme tile framing tightened to match Hennadii Taraniuk's head scale (owner request, 15 December 2026).",
       "width": 4284,
       "height": 5712,
+      "circle": {
+        "src": "/assets/img/circles/olena-molchanova.webp",
+        "size": 960
+      },
       "crop": {
-        "x": 1087,
-        "y": 1870,
-        "size": 2039
+        "x": 1070,
+        "y": 1973,
+        "size": 2049
       },
       "programme_crop": [
         700,

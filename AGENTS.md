@@ -138,9 +138,12 @@ change pass; if a test encodes an old owner decision, ask.
   byte-for-byte; keep all metadata except GPS; keep original Drive file
   names; skip byte-identical duplicates. Run `python3 tools/images.py`, then
   `--check`.
-- Portraits: crops are data in `assets/artists.json` (`crop` circle,
-  `programme_crop` 4:5 tile). Follow design-system §6: compute the circle
-  with `python3 tools/portrait_crop.py <id>` (never by eye), judge it on the
+- Portraits: data in `assets/artists.json` (`circle` finished circle,
+  `programme_crop` 4:5 tile). Follow design-system §6: 2–7 % air above the
+  head, eyes at 35–38 % of the circle, one scale across the row, the one
+  light grey-blue background in both themes — in circles only, tiles keep
+  the photograph's own background. Make the circle from a cut-out with
+  `python3 tools/circle_portrait.py <id> <cutout.png>` (never by eye), judge it on the
   contact sheet next to all others
   (`SITE_URL=… node tools/portrait_sheet.cjs sheet.png --highlight <id>`);
   `tools/test_portrait_crops.py` (CI) fails on a crop outside the photo or a
