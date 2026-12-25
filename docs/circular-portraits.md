@@ -157,3 +157,7 @@ tight: Semets, Shmelova, Hara, Yasenchuk, Nikiforov, Shvachka, Shvets. Old
 background was then cleaned by hand on the finished tiles of Lytvynenko (chair,
 wall), Yasenchuk, Bielous, Mramornova, Vostriakov and Taraniuk; repeat it if
 these are ever rebuilt from the cut-outs.
+
+Owner decision — 25 December 2026: the piano must stay in the tiles of
+Lytvynenko and Mramornova, as much of it as the tile frame takes in. It was
+restored from the original photographs with the framing unchanged.
