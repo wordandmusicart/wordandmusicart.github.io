@@ -11,7 +11,8 @@
    "source": "Owner's own published portrait, rusanivsky.com/aboutme; media/portrait/photo.jpg from the site repository (commit 9437ccd3), byte-for-byte. Owner rejected the first circle (274,194,759: small head, camera cut by the edge) on 2026-11-23; tightened to Taraniuk's head scale without the camera. Owner, 2026-11-24: head higher by the eye line — eyes raised from 0.45 to the neighbours' line (about 0.40); the crown margin is 3% because a wider circle would show the cut camera.",
    "width": 1280,
    "height": 1600,
-   "crop": {"x": 346, "y": 277, "size": 586}
+   "circle": {"src": "/assets/img/circles/kyrylo-rusanivsky.webp", "size": 630},
+   "crop": {"x": 318, "y": 285, "size": 630}
   }
  },
  {
@@ -23,7 +24,8 @@
    "source": "Owner-supplied portrait, 2026-11-23 (photo_2026-11-23_20-32-13.jpg), byte-for-byte; the photograph has no room above the head, so the circle uses its full height",
    "width": 786,
    "height": 619,
-   "crop": {"x": 56, "y": 0, "size": 619}
+   "circle": {"src": "/assets/img/circles/alona-makhinia.webp", "size": 600},
+   "crop": {"x": 65, "y": 0, "size": 600}
   }
  }
 ]

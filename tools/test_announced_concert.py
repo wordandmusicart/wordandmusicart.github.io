@@ -96,8 +96,8 @@ class AnnouncedConcertAcceptance(unittest.TestCase):
                 self.assertEqual(roles[11], "Концертмейстер" if lang == "uk" else "Accompanist")
                 self.assertEqual(roles[12], "Художнє слово та ведучий" if lang == "uk" else "Spoken word and host")
                 img_sources = [img.attrs.get("src") for img in people.find("img")]
-                self.assertIn("/assets/img/iryna-shelest.jpg", img_sources)
-                self.assertIn("/assets/img/yuliia-pavlovska.jpg", img_sources)
+                self.assertIn("/assets/img/circles/iryna-shelest.webp", img_sources)
+                self.assertIn("/assets/img/circles/yuliia-pavlovska.webp", img_sources)
 
     def test_venue_section_facts_and_subnav_link(self):
         for prefix, lang in (("", "uk"), ("en/", "en")):
