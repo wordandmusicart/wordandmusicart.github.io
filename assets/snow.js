@@ -1,14 +1,19 @@
-/* Winter snow (December and January): dots fall on a grid behind the content
-   and pile up on the top edges of the header, pictures and buttons.
+/* Winter snow (December and January): dots fall behind the content, crumble
+   into grains and pile up in drifts on the top edges of the header, pictures
+   and buttons. The pointer or a finger sweeps the drifts away.
    Rules: docs/design-system.md §8. */
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (reduced.matches || ![11, 0].includes(new Date().getMonth())) return;
 
-  const CELL = 8;          // grid step, px
-  const TICK = 60;         // ms between steps
-  const ROWS = 3;          // deepest drift
-  const CATCH = .5;        // share of flakes an edge stops; the rest pass behind it
+  const CELL = 8;          // grid of the falling dots, px
+  const TICK = 60;         // ms between their steps
+  const CATCH = .5;        // share of dots an edge stops; the rest pass behind it
+  const GRAIN = 1;         // settled snow is made of grains this big, px
+  const PEAK = 20;         // deepest natural drift, px
+  const STACK = 28;        // most grains in a column, swept heaps included
+  const BROOM = {mouse:13, touch:20}; // half-width of the sweep, px
+  const DUST = 520;        // most grains in the air at once
   const FLOATING = '.hdr.wrap,.hdr>.logo,.subnav,.menu-btn';
   const RESTING = ['.next-banner', '.card .pic', '.tile .ph', '.tile .vid', '.poster', '.pt', '.arow .th', '.vmain .pic',
     '.frag-thumb', '.performer-portrait', '.artist-portrait', '.artist-author-photo', '.btn', '.btn-o']
@@ -18,9 +23,11 @@
   if (!main) return;
   const surfaces = new Map();
   const near = new Set();
+  const restless = new Set();
   const bands = [];
   let flakes = [], width = 0, height = 0, ratio = 1, ticks = 0, timer = 0;
-  let sky, layer, observer, themes;
+  let loose = [], frame = 0, last = 0;
+  let sky, air, layer, observer, themes;
 
   const make = (tag, name) => {
     const el = document.createElement(tag);
@@ -34,7 +41,7 @@
     context.arc(x, y, size, 0, 7);
     context.fill();
   };
-  const brush = (canvas, w, h) => {
+  const prepare = (canvas, w, h) => {
     canvas.width = Math.round(w * ratio);
     canvas.height = Math.round(h * ratio);
     canvas.style.width = w + 'px';
@@ -65,7 +72,7 @@
       const box = band.section.getBoundingClientRect();
       const seen = box.bottom > 0 && box.top < height && box.height > 0;
       if (seen !== !!band.context) {
-        band.context = seen ? brush(band.canvas, width, height) : null;
+        band.context = seen ? prepare(band.canvas, width, height) : null;
         if (!seen) band.canvas.width = band.canvas.height = 0;
       }
       if (!seen) continue;
@@ -74,48 +81,217 @@
     }
   };
 
-  /* Settled snow */
-  const redraw = surface => {
-    surface.context = brush(surface.canvas, surface.width, surface.depth);
-    for (const settled of surface.dots) dot(surface.context, ...settled);
+  /* Settled snow: a height field of grains */
+  const tone = canvas => {
+    const [red, green, blue] = getComputedStyle(canvas).color.match(/[\d.]+/g).map(Number);
+    return [red, green, blue, red > 128 ? .95 : .3];
+  };
+  const redraw = (surface, from = 0, to = surface.count - 1) => {
+    const {canvas, rows, heights, base} = surface;
+    const [red, green, blue, alpha] = surface.tone = surface.tone || tone(canvas);
+    const wide = to - from + 1;
+    const image = new ImageData(wide, rows), {data} = image;
+    for (let i = from; i <= to; i++) for (let k = 0; k < heights[i]; k++) {
+      const at = ((STACK - 1 - k + Math.ceil(base[i])) * wide + i - from) * 4;
+      // A loose, bright crest over packed snow, with a fixed grain pattern.
+      const grain = ((i * 73856093 ^ (k + 1) * 19349663) >>> 3) % 97 / 97;
+      const deep = heights[i] - 1 - k;
+      data[at] = red; data[at + 1] = green; data[at + 2] = blue;
+      data[at + 3] = 255 * alpha * (deep ? Math.max(.6, 1 - deep * .035) * (.84 + .16 * grain) : .4 + .45 * grain);
+    }
+    surface.context.putImageData(image, from, 0);
+  };
+  /* Only the stretch that changed is moved and drawn. */
+  const stir = (surface, from, to = from) => {
+    surface.from = Math.max(0, Math.min(surface.from ?? from, from));
+    surface.to = Math.min(surface.count - 1, Math.max(surface.to ?? to, to));
+    restless.add(surface);
   };
   const shape = (surface, box) => {
-    const {el} = surface;
+    const {el, canvas} = surface;
     surface.width = box.width;
     const corner = getComputedStyle(el).borderTopLeftRadius;
     const radius = Math.min(corner.endsWith('%') ? box.width * parseFloat(corner) / 100 : parseFloat(corner) || 0, box.width / 2, box.height / 2);
-    // Never reach the picture above; a floating panel never reaches the screen edge.
-    let room = el.matches('.hdr>.logo') ? 1 : ROWS;
+    // Never reach the picture above; the phone header stays inside the screen.
+    let room = el.matches('.hdr>.logo') ? 10 : Math.min(PEAK, 7 + box.width * .05);
     for (const other of near) {
       if (other === surface || other.floating) continue;
       const above = other.el.getBoundingClientRect();
-      if (above.bottom <= box.top + 1 && above.right > box.left && above.left < box.right) room = Math.min(room, Math.floor((box.top - above.bottom) / CELL));
+      if (above.bottom <= box.top + 1 && above.right > box.left && above.left < box.right) room = Math.min(room, box.top - above.bottom - GRAIN);
     }
-    room = Math.min(room, ROWS);
-    surface.columns = [];
-    surface.dots = [];
-    const a = Math.random() * 7, b = Math.random() * 7;
-    let start = ((CELL / 2 - box.left) % CELL + CELL) % CELL;
-    if (start < 2) start += CELL;
+    const count = surface.count = Math.floor(box.width / GRAIN);
+    surface.inset = (box.width - count * GRAIN) / 2;
+    surface.base = new Float32Array(count);    // how far the edge curves down, in grains
+    surface.limit = new Float32Array(count);   // 0 where nothing holds
+    surface.heights = new Uint8Array(count);
+    const a = Math.random() * 7, b = Math.random() * 7, c = Math.random() * 7;
     let deepest = 0;
-    for (let x = start; x <= box.width - 2; x += CELL) {
+    for (let i = 0; i < count; i++) {
+      const x = surface.inset + (i + .5) * GRAIN;
       const past = Math.max(0, radius - x, x - (box.width - radius));
-      const steep = past > radius * .62;
-      const drop = radius - Math.sqrt(Math.max(0, radius * radius - past * past));
-      const edge = Math.min(x, box.width - x) < CELL * 2;
-      const drift = 2 + Math.sin(x / 47 + a) * .8 + Math.sin(x / 19 + b) * .6;
-      if (!steep) deepest = Math.max(deepest, drop);
-      surface.columns.push({x, drop, rows:0, limit:steep ? 0 : Math.min(room, edge ? 1 : Math.max(1, Math.round(drift)))});
+      if (past > radius * .6) continue;
+      surface.base[i] = (radius - Math.sqrt(radius * radius - past * past)) / GRAIN;
+      deepest = Math.max(deepest, surface.base[i]);
+      const drift = .58 + .26 * Math.sin(x / 71 + a) + .16 * Math.sin(x / 29 + b) + .08 * Math.sin(x / 11 + c);
+      // Thin towards both ends, so nothing keeps slipping off by itself.
+      const end = Math.min(x, box.width - x) - radius * .4;
+      surface.limit[i] = Math.max(.5, Math.min(room / GRAIN * Math.max(.18, drift), 1 + end * .5));
+      // The page opens with a light dusting.
+      surface.heights[i] = Math.min(STACK, Math.round(surface.limit[i] * .3 * (drift + Math.random() * .3)));
     }
-    surface.start = start;
-    surface.rise = ROWS * CELL;
-    surface.depth = Math.ceil(surface.rise + deepest);
+    surface.rows = STACK + Math.ceil(deepest);
+    canvas.width = count;
+    canvas.height = surface.rows;
+    surface.context = canvas.getContext('2d');
+    canvas.style.width = count * GRAIN + 'px';
+    canvas.style.height = surface.rows * GRAIN + 'px';
+    stir(surface, 0, count - 1);
+    for (let i = 0; i < 120 && slide(surface, true); i++);
+    surface.from = surface.to = undefined;
+    restless.delete(surface);
     redraw(surface);
   };
+  /* One pass of sliding: a grain rolls where the slope is steeper than snow holds. */
+  const slide = (surface, quiet) => {
+    const {count, heights, base, limit} = surface;
+    const start = Math.max(0, surface.from - 2), end = Math.min(count - 1, surface.to + 2);
+    let moved = false;
+    const back = Math.random() < .5;
+    for (let n = start; n <= end; n++) {
+      const i = back ? end + start - n : n;
+      if (!heights[i]) continue;
+      const level = heights[i] - base[i];
+      const first = Math.random() < .5 ? 1 : -1;
+      for (const side of [first, -first]) {
+        const one = i + side, far = one + side * 2;
+        if (!(limit[one] > 0)) {
+          if (heights[i] < 2) continue;
+          heights[i]--; moved = true; stir(surface, i);
+          if (!quiet && Math.random() < .3) toss(surface, i, side * (20 + Math.random() * 40), 0);
+          break;
+        }
+        const target = limit[far] > 0 && level - heights[far] + base[far] > 2.2 ? far : level - heights[one] + base[one] > 1.4 ? one : -1;
+        if (target < 0 || heights[target] >= STACK) continue;
+        heights[i]--; heights[target]++; moved = true;
+        stir(surface, Math.min(i, target), Math.max(i, target));
+        break;
+      }
+    }
+    return moved;
+  };
+  const column = (surface, x) => Math.floor((x - surface.box.left - surface.inset) / GRAIN);
+  const level = (surface, i) => surface.box.top + (surface.base[i] - surface.heights[i]) * GRAIN;
+  const heap = (surface, i, grains, spread, natural) => {
+    let left = grains;
+    for (let n = 0; n < grains; n++) {
+      const at = i + Math.round((Math.random() + Math.random() - 1) * spread);
+      const most = natural ? Math.min(STACK, surface.limit[at]) : STACK;
+      if (!(surface.limit[at] > 0) || surface.heights[at] >= most) continue;
+      surface.heights[at]++; left--; stir(surface, at);
+    }
+    return left;
+  };
+
+  /* Snow in the air: swept or slipped off an edge */
+  const toss = (surface, i, vx, vy, swept) => {
+    if (loose.length >= DUST) return;
+    const [red, green, blue, alpha] = surface.tone || tone(surface.canvas);
+    loose.push({x:surface.box.left + surface.inset + (i + .5) * GRAIN, y:level(surface, i) - 1, vx, vy, skip:swept && surface,
+      ink:`rgba(${red},${green},${blue},${alpha})`});
+  };
+  const relax = () => {
+    for (const surface of restless) {
+      const moving = [1, 2, 3, 4].map(() => slide(surface, !frame)).some(Boolean);
+      redraw(surface, surface.from, surface.to);
+      if (moving) continue;
+      surface.from = surface.to = undefined;
+      restless.delete(surface);
+    }
+  };
+  const flow = now => {
+    const time = Math.min(.034, Math.max(.001, (now - last) / 1000));
+    last = now;
+    loose = loose.filter(grain => {
+      const from = grain.y;
+      grain.vy = Math.min(420, grain.vy + 760 * time);
+      grain.vx *= 1 - 1.8 * time;
+      grain.x += grain.vx * time;
+      grain.y += grain.vy * time;
+      if (grain.y > height || grain.x < 0 || grain.x > width) return false;
+      if (grain.vy > 0) for (const surface of near) {
+        if (!surface.ready || surface === grain.skip) continue;
+        const i = column(surface, grain.x);
+        if (!(surface.limit[i] > 0) || surface.heights[i] >= STACK) continue;
+        const top = level(surface, i);
+        if (from <= top && grain.y >= top) { surface.heights[i]++; stir(surface, i); return false; }
+      }
+      return true;
+    });
+    relax();
+    air.hidden = !loose.length;
+    if (loose.length) {
+      air.context.clearRect(0, 0, width, height);
+      for (const {x, y, ink} of loose) {
+        air.context.fillStyle = ink;
+        air.context.fillRect(x - 1, y - 1, 2, 2);
+      }
+    }
+    frame = loose.length || restless.size ? requestAnimationFrame(flow) : 0;
+  };
+  const wake = () => {
+    if (frame) return;
+    last = performance.now();
+    frame = requestAnimationFrame(flow);
+  };
+
+  /* Sweeping */
+  const brush = (x, y, vx, radius) => {
+    for (const surface of near) {
+      if (!surface.ready) continue;
+      const {box, base, heights, limit, count} = surface;
+      if (x < box.left - radius || x > box.right + radius || y < box.top - STACK * GRAIN - radius || y > box.top + box.height / 2) continue;
+      const side = Math.sign(vx) || (Math.random() < .5 ? -1 : 1);
+      const front = column(surface, x + side * (radius + 4));
+      const reach = Math.ceil(radius / GRAIN), middle = column(surface, x);
+      let pushed = 0;
+      for (let i = Math.max(0, middle - reach); i <= Math.min(count - 1, middle + reach); i++) {
+        if (!heights[i]) continue;
+        const across = (i - middle) * GRAIN;
+        const low = y + Math.sqrt(Math.max(0, radius * radius - across * across));
+        const ground = box.top + base[i] * GRAIN;
+        if (y > ground + 7 || low < ground - heights[i] * GRAIN) continue;
+        const rest = Math.max(0, Math.floor((ground - low) / GRAIN));
+        while (heights[i] > rest) {
+          if (Math.random() < .45) pushed++;
+          else if (Math.random() < .3) toss(surface, i, vx * (.25 + Math.random() * .4) + (Math.random() - .5) * 70, -40 - Math.random() * (60 + Math.abs(vx) * .22), true);
+          heights[i]--;
+        }
+        stir(surface, i);
+      }
+      if (!pushed) continue;
+      const left = limit[front] > 0 ? heap(surface, front, pushed, 12) : pushed;
+      const edge = Math.max(0, Math.min(count - 1, front));
+      for (let n = 0; n < left; n += 3) toss(surface, edge, vx * .5 + side * Math.random() * 60, -20 - Math.random() * 50, true);
+      wake();
+    }
+    if (restless.size) wake();
+  };
+  let trail = null;
+  const sweep = (x, y, radius, now) => {
+    const before = trail && now - trail.now < 120 ? trail : {x, y, now:now - 16};
+    const vx = Math.max(-700, Math.min(700, (x - before.x) / Math.max(8, now - before.now) * 1000));
+    const steps = Math.max(1, Math.ceil(Math.hypot(x - before.x, y - before.y) / radius));
+    for (let n = 1; n <= steps; n++) brush(before.x + (x - before.x) * n / steps, before.y + (y - before.y) * n / steps, vx, radius);
+    trail = {x, y, now};
+  };
+  const point = event => { if (event.pointerType !== 'touch') sweep(event.clientX, event.clientY, BROOM.mouse, event.timeStamp); };
+  const touch = event => { const finger = event.touches[0]; if (finger) sweep(finger.clientX, finger.clientY, BROOM.touch, event.timeStamp); };
+  const lift = () => { trail = null; };
+
   const place = (surface, box, origin) => {
     const {canvas, el} = surface;
-    const left = surface.floating ? -el.clientLeft : box.left - origin.left;
-    const top = (surface.floating ? -el.clientTop : box.top - origin.top) - surface.rise;
+    const left = (surface.floating ? -el.clientLeft : box.left - origin.left) + surface.inset;
+    const top = (surface.floating ? -el.clientTop : box.top - origin.top) - STACK * GRAIN;
     const at = `translate(${left}px,${top}px)`;
     if (surface.at !== at) canvas.style.transform = surface.at = at;
     if (!surface.floating) return;
@@ -127,6 +303,7 @@
     const tint = under ? getComputedStyle(under.section).color : '';
     if (surface.tint === tint) return;
     surface.tint = canvas.style.color = tint;
+    surface.tone = null;
     redraw(surface);
   };
   const usable = (surface, box) => {
@@ -152,22 +329,13 @@
   const settle = (flake, from) => {
     for (const surface of near) {
       if (!surface.ready) continue;
-      const {box, columns, start} = surface;
-      let index = Math.round((flake.x - box.left - start) / CELL);
-      let column = columns[index];
-      if (!column || !column.limit) continue;
-      const level = c => box.top + c.drop - c.rows * CELL;
-      if (from >= level(column) || flake.y < level(column) || Math.random() > CATCH) continue;
-      // Roll down to a lower neighbour so drifts stay soft.
-      for (const side of Math.random() < .5 ? [-1, 1] : [1, -1]) {
-        const next = columns[index + side];
-        if (next && next.rows < Math.min(column.rows, next.limit)) { column = next; break; }
-      }
-      if (column.rows >= column.limit) continue;
-      const settled = [column.x, surface.rise + column.drop - column.rows * CELL - CELL / 2, flake.size];
-      column.rows++;
-      surface.dots.push(settled);
-      dot(surface.context, ...settled);
+      const i = column(surface, flake.x);
+      const most = surface.limit[i];
+      if (!(most > 0)) continue;
+      const top = level(surface, i);
+      // The fuller a drift, the more flakes pass behind it, so it keeps its shape.
+      if (from >= top || flake.y < top || Math.random() > CATCH * (1.15 - surface.heights[i] / most)) continue;
+      heap(surface, i, flake.size > 1 ? 40 : 16, 14, true);
       return true;
     }
     return false;
@@ -175,7 +343,7 @@
 
   const collect = () => {
     for (const [el, surface] of surfaces) if (!el.isConnected) {
-      surface.canvas.remove(); observer.unobserve(el); near.delete(surface); surfaces.delete(el);
+      surface.canvas.remove(); observer.unobserve(el); near.delete(surface); restless.delete(surface); surfaces.delete(el);
     }
     for (const el of document.querySelectorAll(FLOATING + ',' + RESTING)) {
       if (surfaces.has(el)) continue;
@@ -199,19 +367,22 @@
       if (flake.y > height + CELL || settle(flake, from)) spawn(flake, -CELL / 2);
       else if (Math.random() < .12) flake.x += Math.random() < .5 ? CELL : -CELL;
     }
+    // Fresh snow settles at the pace of the fall; only swept snow needs every frame.
+    if (!frame) relax();
     paintSky();
   };
   const recolour = () => {
     sky.context.fillStyle = getComputedStyle(sky).color;
     for (const band of bands) if (band.context) band.context.fillStyle = getComputedStyle(band.canvas).color;
-    for (const surface of surfaces.values()) if (surface.context) redraw(surface);
+    for (const surface of surfaces.values()) if (surface.heights) { surface.tone = null; redraw(surface); }
     follow();
   };
   const resize = () => {
     width = document.documentElement.clientWidth;
     height = innerHeight;
     ratio = Math.min(devicePixelRatio || 1, 2);
-    sky.context = brush(sky, width, height);
+    sky.context = prepare(sky, width, height);
+    air.context = prepare(air, width, height);
     for (const band of bands) band.context = null;
     const amount = Math.min(260, Math.round(width * height / 5000));
     flakes = flakes.slice(0, amount);
@@ -221,12 +392,16 @@
 
   const stop = () => {
     clearInterval(timer);
+    cancelAnimationFrame(frame);
+    removeEventListener('pointermove', point);
+    removeEventListener('touchmove', touch);
+    removeEventListener('touchend', lift);
     observer?.disconnect();
     themes?.disconnect();
     removeEventListener('resize', resize);
     removeEventListener('scroll', follow, true);
     system.removeEventListener('change', recolour);
-    document.querySelectorAll('.snow-sky,.snow-cap,.snow-caps,.snow-band').forEach(el => el.remove());
+    document.querySelectorAll('.snow-sky,.snow-air,.snow-cap,.snow-caps,.snow-band').forEach(el => el.remove());
   };
   const follow = () => { measure(); paintSky(); };
   const system = matchMedia('(prefers-color-scheme: dark)');
@@ -234,7 +409,9 @@
     if (reduced.matches) return;
     sky = make('canvas', 'snow-sky');
     layer = make('div', 'snow-caps');
-    document.body.append(sky);
+    air = make('canvas', 'snow-air');
+    air.hidden = true;
+    document.body.append(sky, air);
     main.append(layer);
     for (const section of document.querySelectorAll('main section,main .news')) {
       if (clear(section)) continue;
@@ -254,6 +431,9 @@
     themes.observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
     system.addEventListener('change', recolour);
     addEventListener('resize', resize);
+    addEventListener('pointermove', point, {passive:true});
+    addEventListener('touchmove', touch, {passive:true});
+    addEventListener('touchend', lift, {passive:true});
     addEventListener('scroll', follow, {capture:true, passive:true});
     reduced.addEventListener('change', () => { if (reduced.matches) stop(); });
     resize();
