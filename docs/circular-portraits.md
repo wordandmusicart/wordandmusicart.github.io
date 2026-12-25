@@ -160,4 +160,6 @@ these are ever rebuilt from the cut-outs.
 
 Owner decision — 25 December 2026: the piano must stay in the tiles of
 Lytvynenko and Mramornova, as much of it as the tile frame takes in. It was
-restored from the original photographs with the framing unchanged.
+restored from the original photographs with the framing unchanged. In Mramornova's photograph
+a second instrument stands behind; the owner had it removed, only the one she
+plays stays.
