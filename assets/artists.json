@@ -39,6 +39,16 @@
         "x": 1306,
         "y": 1514,
         "size": 1898
+      },
+      "tile": {
+        "src": "/assets/img/tiles/hennadii-taraniuk.webp",
+        "width": 1200,
+        "height": 1500,
+        "crop": [
+          800,
+          1116,
+          2900
+        ]
       }
     }
   },
@@ -306,6 +316,16 @@
         "x": 632,
         "y": 682,
         "size": 1259
+      },
+      "tile": {
+        "src": "/assets/img/tiles/mariia-popovych.webp",
+        "width": 1200,
+        "height": 1500,
+        "crop": [
+          350,
+          503,
+          1700
+        ]
       }
     }
   },
@@ -608,7 +628,17 @@
         745,
         737,
         2450
-      ]
+      ],
+      "tile": {
+        "src": "/assets/img/tiles/lidiia-hlinska.webp",
+        "width": 1200,
+        "height": 1500,
+        "crop": [
+          795,
+          861,
+          2350
+        ]
+      }
     }
   },
   {
@@ -1360,7 +1390,17 @@
         660,
         430,
         3040
-      ]
+      ],
+      "tile": {
+        "src": "/assets/img/tiles/yu-haonan.webp",
+        "width": 1200,
+        "height": 1500,
+        "crop": [
+          705,
+          419,
+          2950
+        ]
+      }
     }
   },
   {
@@ -1395,7 +1435,17 @@
         520,
         1400,
         3340
-      ]
+      ],
+      "tile": {
+        "src": "/assets/img/tiles/karina-mikaelian.webp",
+        "width": 1200,
+        "height": 1500,
+        "crop": [
+          520,
+          1392,
+          3340
+        ]
+      }
     }
   },
   {
@@ -1430,7 +1480,17 @@
         700,
         1760,
         2820
-      ]
+      ],
+      "tile": {
+        "src": "/assets/img/tiles/olena-molchanova.webp",
+        "width": 1200,
+        "height": 1500,
+        "crop": [
+          760,
+          1710,
+          2700
+        ]
+      }
     }
   }
 ]

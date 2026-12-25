@@ -63,8 +63,22 @@ def circle_tile(a, lang):
     return '<div class="ph performer-poster-detail performer-circle-detail">' + circle + '</div>'
 
 
-def tile(a, lang):
+# Pages whose 4:5 tiles stand on the shared light background (owner, 25.12.2026).
+LIGHT_TILES = {'new-year-fantasy-27122026', 'concert'}
+
+
+def light_tile(a, lang):
+    t = a['portrait']['tile']
+    base = t['src'].rsplit('.', 1)[0]
+    return (f'<div class="ph performer-portrait"><img src="{t["src"]}" srcset="{base}-600.webp 600w, {t["src"]} {t["width"]}w" '
+            f'sizes="(max-width:900px) 45vw, 23vw" alt="{html.escape(a["name"][lang])}" width="{t["width"]}" height="{t["height"]}" '
+            'loading="lazy" decoding="async" draggable="false"></div>')
+
+
+def tile(a, lang, light=False):
     p = a['portrait']
+    if light and p and 'tile' in p:
+        return light_tile(a, lang)
     if not p:
         return '<div class="ph performer-placeholder" aria-hidden="true"></div>'
     if 'label' in p:
@@ -126,9 +140,10 @@ def sync(path):
         def refresh_programme_crop(match):
             alt = re.search(r'alt="([^\"]*)"', match[0])
             a = NAMES.get(html.unescape(alt[1])) if alt else None
-            if not a or not a['portrait'].get('programme_crop'):
+            light = path.stem in LIGHT_TILES and a and 'tile' in a['portrait']
+            if not a or not (light or a['portrait'].get('programme_crop')):
                 return match[0]
-            return tile(a, language)
+            return tile(a, language, light)
         return re.sub(r'<div class="ph performer-portrait"[^>]*>.*?</div>',
                       refresh_programme_crop, source, flags=re.S)
     match = re.search(r'<section class="artists" id="artists">.*?</section>', source, re.S)
@@ -152,7 +167,7 @@ def sync(path):
         contents = card[heading.start():-6]
         photo = (photograph(a, language) if group == 'supporting' else
                  circle_tile(a, language) if a['id'] in CIRCULAR.get(path.stem, set()) else
-                 tile(a, language))
+                 tile(a, language, light=path.stem in LIGHT_TILES))
         grouped[group].append('<div>' + photo + contents + '</div>')
     old_groups = list(re.finditer(r'<div class="people(?: [^"]*)?">', match[0]))
     prefix = match[0][:old_groups[0].start()]
