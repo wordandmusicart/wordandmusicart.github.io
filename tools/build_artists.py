@@ -29,12 +29,12 @@ def circle(a, lang):
     return (f'<span class="artist-portrait"><img src="{ESC(c["src"])}" srcset="{ESC(srcset)}" sizes="168px" '
             f'alt="{ESC(a["name"][lang])}" width="{c["size"]}" height="{c["size"]}" loading="lazy" decoding="async" draggable="false"></span>')
 
-def photograph(a, lang, featured=False, original=False):
-    """The circle by default; original=True keeps the untouched photograph (4:5 tiles)."""
+def photograph(a, lang, featured=False):
+    """The finished circle; featured=True keeps the photograph."""
     p = a['portrait']
     if not p:
         return '<span class="artist-portrait artist-placeholder" aria-hidden="true"></span>'
-    if 'circle' in p and not featured and not original:
+    if 'circle' in p and not featured:
         return circle(a, lang)
     label = p.get('label', {}).get(lang, a['name'][lang])
     alt = a['name'][lang] + (' — ' + label if 'label' in p else '')

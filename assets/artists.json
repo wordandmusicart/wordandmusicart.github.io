@@ -43,12 +43,7 @@
       "tile": {
         "src": "/assets/img/tiles/hennadii-taraniuk.webp",
         "width": 1200,
-        "height": 1500,
-        "crop": [
-          800,
-          1116,
-          2900
-        ]
+        "height": 1500
       }
     }
   },
@@ -85,11 +80,11 @@
         "y": 46,
         "size": 997
       },
-      "programme_crop": [
-        0,
-        56.486486486486484,
-        1045
-      ]
+      "tile": {
+        "src": "/assets/img/tiles/anzhelina-shvachka.webp",
+        "width": 1200,
+        "height": 1500
+      }
     }
   },
   {
@@ -122,7 +117,12 @@
         "y": 1061,
         "size": 1004
       },
-      "face_rotation": -10
+      "face_rotation": -10,
+      "tile": {
+        "src": "/assets/img/tiles/liliia-hrevtsova.webp",
+        "width": 1120,
+        "height": 1400
+      }
     }
   },
   {
@@ -153,11 +153,11 @@
         "y": 73,
         "size": 803
       },
-      "programme_crop": [
-        0,
-        0,
-        1122
-      ]
+      "tile": {
+        "src": "/assets/img/tiles/serhii-mahera.webp",
+        "width": 1176,
+        "height": 1470
+      }
     }
   },
   {
@@ -187,6 +187,11 @@
         "x": 608,
         "y": 617,
         "size": 1117
+      },
+      "tile": {
+        "src": "/assets/img/tiles/anastasiia-povazhna.webp",
+        "width": 1200,
+        "height": 1500
       }
     }
   },
@@ -250,6 +255,11 @@
         "x": 108,
         "y": 95,
         "size": 2379
+      },
+      "tile": {
+        "src": "/assets/img/tiles/kateryna-yasenchuk.webp",
+        "width": 1200,
+        "height": 1500
       }
     }
   },
@@ -280,6 +290,11 @@
         "x": 512,
         "y": 2,
         "size": 846
+      },
+      "tile": {
+        "src": "/assets/img/tiles/maksym-hara.webp",
+        "width": 872,
+        "height": 1090
       }
     }
   },
@@ -320,12 +335,7 @@
       "tile": {
         "src": "/assets/img/tiles/mariia-popovych.webp",
         "width": 1200,
-        "height": 1500,
-        "crop": [
-          350,
-          503,
-          1700
-        ]
+        "height": 1500
       }
     }
   },
@@ -356,12 +366,12 @@
         "y": -32,
         "size": 3631
       },
-      "programme_crop": [
-        228,
-        0,
-        4096
-      ],
-      "source": "Owner-supplied portrait «2023-08-18 12.09.jpg» (Topaz Gigapixel upscale, exported 2026-10-03), Google Drive word&music/02_Концерти_та_події/20230826_Музика_душі_і_серця/02_Матеріали/Файли_та_фото; copied byte-for-byte. Replaces the detail from the concert poster."
+      "source": "Owner-supplied portrait «2023-08-18 12.09.jpg» (Topaz Gigapixel upscale, exported 2026-10-03), Google Drive word&music/02_Концерти_та_події/20230826_Музика_душі_і_серця/02_Матеріали/Файли_та_фото; copied byte-for-byte. Replaces the detail from the concert poster.",
+      "tile": {
+        "src": "/assets/img/tiles/taras-kapran.webp",
+        "width": 1200,
+        "height": 1500
+      }
     },
     "directory_visible": false
   },
@@ -393,11 +403,11 @@
         "y": 1187,
         "size": 2809
       },
-      "programme_crop": [
-        800,
-        826,
-        3600
-      ]
+      "tile": {
+        "src": "/assets/img/tiles/nataliia-skrynnyk.webp",
+        "width": 1200,
+        "height": 1500
+      }
     }
   },
   {
@@ -427,6 +437,11 @@
         "x": 536,
         "y": 100,
         "size": 1422
+      },
+      "tile": {
+        "src": "/assets/img/tiles/ihor-povazhnyi.webp",
+        "width": 1200,
+        "height": 1500
       }
     }
   },
@@ -458,6 +473,11 @@
         "x": -207,
         "y": -157,
         "size": 4275
+      },
+      "tile": {
+        "src": "/assets/img/tiles/hanna-semets.webp",
+        "width": 1200,
+        "height": 1500
       }
     }
   },
@@ -490,6 +510,11 @@
         "x": 676,
         "y": 368,
         "size": 1177
+      },
+      "tile": {
+        "src": "/assets/img/tiles/yelyzaveta-bielous.webp",
+        "width": 1200,
+        "height": 1500
       }
     }
   },
@@ -524,6 +549,11 @@
         "x": 672,
         "y": 623,
         "size": 1075
+      },
+      "tile": {
+        "src": "/assets/img/tiles/oleksandr-ponomarenko.webp",
+        "width": 1200,
+        "height": 1500
       }
     }
   },
@@ -557,6 +587,11 @@
         "x": 571,
         "y": 379,
         "size": 1226
+      },
+      "tile": {
+        "src": "/assets/img/tiles/oleksandr-vostriakov.webp",
+        "width": 1200,
+        "height": 1500
       }
     }
   },
@@ -589,6 +624,11 @@
         "x": 675,
         "y": 483,
         "size": 1105
+      },
+      "tile": {
+        "src": "/assets/img/tiles/daria-pohorila.webp",
+        "width": 1200,
+        "height": 1500
       }
     }
   },
@@ -624,20 +664,10 @@
       },
       "source": "Owner-supplied photograph IMG_7982 (iPhone 15 Plus, 2026-06-04), owner-retouched IMG_7982.psd flattened to JPEG with metadata kept except GPS, 2026-10-03. Replaces the AI-enhanced performance crop. Originals: Google Drive 03_Вебсайт/01_Оригінали_медіа/Портрети. Owner requested contrast and sharpness correction, 2026-10-04. Photoshop Brightness 0 / Contrast +14 and Unsharp Mask 60%, radius 1.1 px, threshold 3 on a duplicated layer; full 4284x5712 framing and original JPEG preserved (SHA256 db146d9e9ae68219d6338137fb6c40e64142c4e8ed6acdc4d78eae9f74e2d2d8). Layered PSD preserved with originals. ImageGen preview rejected because it reconstructed details. Owner rejected the wide circle on 2026-10-04. Tighter circle (1020, 920, 1900) optically centres the tilted head, reduces the left wall and preserves curls; face_rotation=20 is analysis-only to detect the tilted head, not the background sculpture.",
       "face_rotation": 20,
-      "programme_crop": [
-        745,
-        737,
-        2450
-      ],
       "tile": {
         "src": "/assets/img/tiles/lidiia-hlinska.webp",
         "width": 1200,
-        "height": 1500,
-        "crop": [
-          795,
-          861,
-          2350
-        ]
+        "height": 1500
       }
     }
   },
@@ -770,6 +800,11 @@
         "x": -40,
         "y": 42,
         "size": 2503
+      },
+      "tile": {
+        "src": "/assets/img/tiles/nataliia-shmelova.webp",
+        "width": 1200,
+        "height": 1500
       }
     }
   },
@@ -805,11 +840,11 @@
         "y": 666,
         "size": 2461
       },
-      "programme_crop": [
-        850,
-        700,
-        3200
-      ]
+      "tile": {
+        "src": "/assets/img/tiles/mykola-chykarenko.webp",
+        "width": 1200,
+        "height": 1500
+      }
     }
   },
   {
@@ -840,11 +875,11 @@
         "y": 640,
         "size": 2162
       },
-      "programme_crop": [
-        700,
-        250,
-        3100
-      ]
+      "tile": {
+        "src": "/assets/img/tiles/dmytro-terentiev.webp",
+        "width": 1200,
+        "height": 1500
+      }
     }
   },
   {
@@ -876,11 +911,11 @@
         "y": 275,
         "size": 241
       },
-      "programme_crop": [
-        0,
-        40,
-        896
-      ]
+      "tile": {
+        "src": "/assets/img/tiles/viktoriia-mramornova.webp",
+        "width": 424,
+        "height": 530
+      }
     }
   },
   {
@@ -910,6 +945,11 @@
         "x": 134,
         "y": 79,
         "size": 975
+      },
+      "tile": {
+        "src": "/assets/img/tiles/viktoriia-shvets.webp",
+        "width": 1100,
+        "height": 1375
       }
     }
   },
@@ -941,11 +981,11 @@
         "y": 650,
         "size": 2025
       },
-      "programme_crop": [
-        0,
-        0,
-        4834
-      ]
+      "tile": {
+        "src": "/assets/img/tiles/makar-rusanivskyi.webp",
+        "width": 1200,
+        "height": 1500
+      }
     }
   },
   {
@@ -976,11 +1016,11 @@
         "y": 1176,
         "size": 2049
       },
-      "programme_crop": [
-        1120,
-        755,
-        3000
-      ]
+      "tile": {
+        "src": "/assets/img/tiles/iryna-lytvynenko.webp",
+        "width": 1200,
+        "height": 1500
+      }
     }
   },
   {
@@ -1011,11 +1051,11 @@
         "y": 990,
         "size": 2197
       },
-      "programme_crop": [
-        960,
-        576,
-        3200
-      ]
+      "tile": {
+        "src": "/assets/img/tiles/polina-burakova.webp",
+        "width": 1200,
+        "height": 1500
+      }
     }
   },
   {
@@ -1046,6 +1086,11 @@
         "x": 379,
         "y": 662,
         "size": 1036
+      },
+      "tile": {
+        "src": "/assets/img/tiles/albina-holenach.webp",
+        "width": 1200,
+        "height": 1500
       }
     }
   },
@@ -1350,11 +1395,11 @@
         "y": 5,
         "size": 1143
       },
-      "programme_crop": [
-        0,
-        0,
-        1200
-      ]
+      "tile": {
+        "src": "/assets/img/tiles/oleksandr-nikiforov.webp",
+        "width": 1184,
+        "height": 1480
+      }
     }
   },
   {
@@ -1386,20 +1431,10 @@
         "y": 748,
         "size": 2133
       },
-      "programme_crop": [
-        660,
-        430,
-        3040
-      ],
       "tile": {
         "src": "/assets/img/tiles/yu-haonan.webp",
         "width": 1200,
-        "height": 1500,
-        "crop": [
-          705,
-          419,
-          2950
-        ]
+        "height": 1500
       }
     }
   },
@@ -1431,20 +1466,10 @@
         "y": 1674,
         "size": 2663
       },
-      "programme_crop": [
-        520,
-        1400,
-        3340
-      ],
       "tile": {
         "src": "/assets/img/tiles/karina-mikaelian.webp",
         "width": 1200,
-        "height": 1500,
-        "crop": [
-          520,
-          1392,
-          3340
-        ]
+        "height": 1500
       }
     }
   },
@@ -1476,20 +1501,10 @@
         "y": 1973,
         "size": 2049
       },
-      "programme_crop": [
-        700,
-        1760,
-        2820
-      ],
       "tile": {
         "src": "/assets/img/tiles/olena-molchanova.webp",
         "width": 1200,
-        "height": 1500,
-        "crop": [
-          760,
-          1710,
-          2700
-        ]
+        "height": 1500
       }
     }
   }

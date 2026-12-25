@@ -139,12 +139,13 @@ change pass; if a test encodes an old owner decision, ask.
   names; skip byte-identical duplicates. Run `python3 tools/images.py`, then
   `--check`.
 - Portraits: data in `assets/artists.json` (`circle` finished circle,
-  `programme_crop` 4:5 tile). Follow design-system §6: 2–7 % air above the
+  `tile` finished 4:5 tile). Follow design-system §6: 2–7 % air above the
   head, eyes at 35–38 % of the circle, one scale across the row, the one
   light grey-blue background in both themes. Performer tiles use the same
   background with eyes at 30 % of the height (`tile`); posters and full
   photographs keep their own background. Make the circle from a cut-out with
-  `python3 tools/circle_portrait.py <id> <cutout.png>` (never by eye), judge it on the
+  `python3 tools/circle_portrait.py <id> <cutout.png>` and the tile with
+  `python3 tools/tile_portrait.py <id> <cutout.png>` (never by eye), judge it on the
   contact sheet next to all others
   (`SITE_URL=… node tools/portrait_sheet.cjs sheet.png --highlight <id>`);
   `tools/test_portrait_crops.py` (CI) fails on a crop outside the photo or a

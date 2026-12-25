@@ -149,5 +149,11 @@ painted out as shirt fabric. This supersedes the earlier circle crops above.
 
 Owner decision — 25 December 2026, later the same day: rectangular 4:5
 performer tiles get the same light background too, eyes at 30 % of the height.
-Approved on New Year Fantasy first; the other concerts follow. A leftover white
+Approved on New Year Fantasy first, then applied to every concert page. A leftover white
 patch under Olena Molchanova's sleeve is replaced with the background.
+All 30 performer tiles were framed from measured eyes and mouth (one distance
+in a row where the photograph allows). Heads are larger where the photograph is
+tight: Semets, Shmelova, Hara, Yasenchuk, Nikiforov, Shvachka, Shvets. Old
+background was then cleaned by hand on the finished tiles of Lytvynenko (chair,
+wall), Yasenchuk, Bielous, Mramornova, Vostriakov and Taraniuk; repeat it if
+these are ever rebuilt from the cut-outs.
