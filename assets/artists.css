@@ -34,9 +34,9 @@
 @media(max-width:1100px){.artist-roster{column-gap:32px}.artist-row{gap:18px}.artist-portrait{flex-basis:132px;width:132px;height:132px}.artist-author{gap:40px}}
 @media(max-width:720px){.artists-intro-bottom{display:block;margin-top:20px}.artists-intro-bottom nav{margin-top:18px;gap:12px 24px}.artist-author{grid-template-columns:1fr;padding-block:36px 64px;gap:32px}.artist-author-content{max-width:100%}.artist-author h2{font-size:52px;max-width:330px;margin:22px 0 16px}.artist-author-description{margin-top:24px}.artist-author-photo{max-height:none;aspect-ratio:4/5}.artist-roster{grid-template-columns:1fr}.artist-group{padding-bottom:60px}.artist-group-heading{padding-bottom:26px}.artist-row{min-height:140px;gap:22px;padding-block:25px}.artist-row :is(h2,h3){font-size:30px;overflow-wrap:anywhere}.artist-portrait{flex-basis:132px;width:132px;height:132px}.artist-concerts{margin-top:12px}}
 
-/* Team page: the longest surname stays on one line on phones. */
-@media(max-width:720px){.team-group .artist-row h2{font-size:clamp(20px,6.5vw,30px)}}
-@media(max-width:360px){.team-group .artist-portrait{flex-basis:104px;width:104px;height:104px}}
+/* Artists and team: the longest surname stays on one line on phones. */
+@media(max-width:720px){.artist-row :is(h2,h3){font-size:clamp(20px,6.5vw,30px)}}
+@media(max-width:360px){.artist-row .artist-portrait{flex-basis:104px;width:104px;height:104px}}
 
 .artist-placeholder{background:var(--ph3)}
 .artist-portrait{border:0;box-shadow:none}
