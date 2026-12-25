@@ -146,3 +146,8 @@ circle starts there; Miao Xinyue and Iryna Shelest sit slightly higher
 Terentiev, Maliovanyi and a few others) leaves 1–2 % above it; the stage
 microphone in front of Nykyta Naumov is part of the photograph and stays; the cut camera at the edge of Kyrylo Rusanivsky's circle is
 painted out as shirt fabric. This supersedes the earlier circle crops above.
+
+Owner decision — 25 December 2026, later the same day: rectangular 4:5
+performer tiles get the same light background too, eyes at 30 % of the height.
+Approved on New Year Fantasy first; the other concerts follow. A leftover white
+patch under Olena Molchanova's sleeve is replaced with the background.

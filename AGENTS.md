@@ -141,8 +141,9 @@ change pass; if a test encodes an old owner decision, ask.
 - Portraits: data in `assets/artists.json` (`circle` finished circle,
   `programme_crop` 4:5 tile). Follow design-system §6: 2–7 % air above the
   head, eyes at 35–38 % of the circle, one scale across the row, the one
-  light grey-blue background in both themes — in circles only, tiles keep
-  the photograph's own background. Make the circle from a cut-out with
+  light grey-blue background in both themes. Performer tiles use the same
+  background with eyes at 30 % of the height (`tile`); posters and full
+  photographs keep their own background. Make the circle from a cut-out with
   `python3 tools/circle_portrait.py <id> <cutout.png>` (never by eye), judge it on the
   contact sheet next to all others
   (`SITE_URL=… node tools/portrait_sheet.cjs sheet.png --highlight <id>`);

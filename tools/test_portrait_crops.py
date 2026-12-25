@@ -18,10 +18,11 @@ import re
 import unittest
 from pathlib import Path
 
+import cv2
 import numpy as np
 from PIL import Image
 
-from portrait_crop import ROOT, measure
+from portrait_crop import ROOT, largest_face, measure
 from sync_programme_portraits import TILES
 
 BANDS = {'width': (0.39, 0.60), 'cx': (0.38, 0.62), 'eye': (0.33, 0.40)}
@@ -33,6 +34,18 @@ NO_FRONTAL_FACE = {
 }
 ARTISTS = json.loads((ROOT / 'assets/artists.json').read_text())
 ARTISTS += [t for t in json.loads((ROOT / 'assets/team.json').read_text()) if 'id' in t]
+
+
+
+def tile_eye_line(image, tilt=0):
+    """Eye line of a 4:5 tile as a share of its height."""
+    gray = np.array(image.convert('L').resize((800, 1000)))
+    rotation = cv2.getRotationMatrix2D((400, 500), tilt, 1)
+    face = largest_face(cv2.warpAffine(gray, rotation, (800, 1000), borderMode=cv2.BORDER_REPLICATE)[:700], 160)
+    if face is None:
+        return None
+    x, y, w, h = face
+    return (np.array([x + w / 2, y + 0.4 * h, 1]) @ cv2.invertAffineTransform(rotation).T)[1] / 1000
 
 
 # The photograph itself ends at the crown: replace the photograph, not the crop.
@@ -68,6 +81,24 @@ class PortraitCrops(unittest.TestCase):
                 head = (abs(pixels - reference).max(2) > 24)[:, 80:320].sum(1) >= 12
                 air = int(np.argmax(head)) / 400
                 self.assertTrue(0.005 <= air <= 0.085, f'air above the head {air:.3f}, wanted 0.02-0.07')
+
+    def test_light_tiles_share_background_and_eye_line(self):
+        reference = None
+        for a in ARTISTS:
+            p = a.get('portrait') or {}
+            if 'tile' not in p:
+                continue
+            with self.subTest(artist=a['id']):
+                image = Image.open(ROOT / p['tile']['src'].lstrip('/')).convert('RGB')
+                self.assertEqual(image.size, (p['tile']['width'], p['tile']['height']))
+                self.assertEqual(image.width * 5, image.height * 4)
+                corner = np.array(image.resize((400, 500)), int)[4:40, 4:40].mean((0, 1))
+                reference = corner if reference is None else reference
+                self.assertLess(abs(corner - reference).max(), 8, 'tile background differs')
+                eye = tile_eye_line(image, p.get('face_rotation', 0))
+                if a['id'] not in NO_FRONTAL_FACE:
+                    self.assertIsNotNone(eye, 'no face found')
+                    self.assertTrue(0.26 <= eye <= 0.34, f'eye line {eye:.2f}, wanted 0.30')
 
     def test_pages_show_only_finished_circles(self):
         for page in sorted([*ROOT.glob('*.html'), *ROOT.glob('concerts/*.html'), *ROOT.glob('en/**/*.html')]):
