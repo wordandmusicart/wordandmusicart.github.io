@@ -615,14 +615,16 @@ html.splash-fly .splash-logo{animation:none}
 @keyframes wm-note-rise{0%{opacity:0;transform:translate3d(0,26px,0) scale(.92)}28%{opacity:1}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
 @media (prefers-reduced-motion:reduce){html.splash-on .splash{display:none !important}html.splash-on .hdr>.logo{visibility:visible !important}.splash,.splash-logo,.splash-note{animation:none !important;transition:none !important}}
 
-/* Winter snow (assets/snow.js): behind the content, settled on top edges. */
-.snow-sky,.snow-cap{pointer-events:none;opacity:.5}
+/* Winter snow (assets/snow.js): behind the content, in drifts on top edges. */
+.snow-sky,.snow-air,.snow-cap{pointer-events:none}
+.snow-sky{opacity:.5}
 .snow-sky{position:fixed;top:0;left:0;z-index:-1}
 .snow-band{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .snow-band .snow-sky{position:absolute;z-index:auto}
 :is(section,.news):has(>.snow-band){position:relative;isolation:isolate}
 main:has(>.snow-caps){position:relative}
 .snow-caps{position:absolute;top:0;left:0;width:0;height:0;pointer-events:none}
-.snow-cap{position:absolute;top:0;left:0;max-width:none;color:var(--ink)}
-.snow-cap[hidden],html.menu-open .snow-cap{display:none}
-@media print{.snow-sky,.snow-caps,.snow-cap{display:none}}
+.snow-cap{position:absolute;top:0;left:0;max-width:none;color:var(--ink);image-rendering:pixelated}
+.snow-air{position:fixed;top:0;left:0;z-index:45}
+.snow-cap[hidden],.snow-air[hidden],html.menu-open .snow-cap{display:none}
+@media print{.snow-sky,.snow-air,.snow-caps,.snow-cap{display:none}}

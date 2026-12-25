@@ -42,7 +42,7 @@ async function open(browser, path, width, height, time, options={}) {
 (async () => {
  for (const file of pages('.')) {
   const html = readFileSync(join(ROOT, file), 'utf8');
-  assert.equal((html.match(/<script src="\/assets\/snow\.js\?v=1" defer><\/script>/g) || []).length, 1, file+': loads snow.js once');
+  assert.equal((html.match(/<script src="\/assets\/snow\.js\?v=2" defer><\/script>/g) || []).length, 1, file+': loads snow.js once');
  }
  const browser = await (process.env.BROWSER === 'webkit' ? webkit : chromium).launch();
  try {
@@ -67,10 +67,37 @@ async function open(browser, path, width, height, time, options={}) {
    assert.equal(before.overflow, false, label+': no horizontal scroll');
    const header = await page.evaluate(() => [!!document.querySelector('.hdr>.snow-cap:not([hidden])'), !!document.querySelector('.hdr>.logo>.snow-cap:not([hidden])')]);
    assert.deepEqual(header, [width > 1100, false], label+': the header catches snow only where it is a panel');
-   const decor = await page.evaluate(() => [...document.querySelectorAll('.snow-sky,.snow-cap')].map(el =>
+   const decor = await page.evaluate(() => [...document.querySelectorAll('.snow-sky,.snow-air,.snow-cap')].map(el =>
     getComputedStyle(el).pointerEvents === 'none' && !!el.closest('[aria-hidden="true"]')));
    assert.ok(decor.length && decor.every(Boolean), label+': snow is decorative and never takes a click');
    assert.deepEqual(errors, [], label+': no page errors');
+   await context.close();
+  }
+  // The pointer and a finger sweep the snow off; it then falls again.
+  for (const [name,width,height,selector,options] of [['mouse',1440,900,'.hdr',{}],['finger',390,844,'.menu-btn',{hasTouch:true}]]) {
+   const {page, context, errors} = await open(browser, '/', width, height, WINTER, options);
+   await page.clock.runFor(30000);
+   const amount = () => page.evaluate(target => {
+    const canvas = document.querySelector(target+'>.snow-cap');
+    return canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.filter((v,i) => i%4 === 3 && v).length;
+   }, selector);
+   const full = await amount();
+   const box = await page.locator(selector).boundingBox();
+   for (let x = box.x-10; x <= box.x+box.width+10; x += 20) {
+    if (name === 'mouse') await page.mouse.move(x, box.y-6);
+    else await page.evaluate(([x,y]) => {
+     const finger = new Touch({identifier:1,target:document.body,clientX:x,clientY:y});
+     document.body.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,touches:[finger],changedTouches:[finger]}));
+    }, [x, box.y-6]);
+    await page.clock.runFor(16);
+   }
+   assert.equal(await page.locator('.snow-air:not([hidden])').count(), 1, name+': swept snow flies');
+   await page.clock.runFor(1500);
+   const swept = await amount();
+   assert.ok(swept < full*.35, `${name}: the sweep clears the edge (${full} -> ${swept})`);
+   await page.clock.runFor(40000);
+   assert.ok(await amount() > swept, name+': snow piles up again');
+   assert.deepEqual(errors, [], name+': no page errors');
    await context.close();
   }
   for (const colorScheme of ['light','dark']) {
@@ -84,12 +111,12 @@ async function open(browser, path, width, height, time, options={}) {
   for (const [name,time,options] of [['summer',SUMMER,{}],['reduced motion',WINTER,{reducedMotion:'reduce'}]]) {
    const {page, context} = await open(browser, '/', 1440, 900, time, options);
    await page.clock.runFor(5000);
-   assert.equal(await page.locator('.snow-sky,.snow-cap,.snow-caps').count(), 0, name+': no snow');
+   assert.equal(await page.locator('.snow-sky,.snow-air,.snow-cap,.snow-caps').count(), 0, name+': no snow');
    await context.close();
   }
   const {page, context} = await open(browser, '/', 1440, 900, WINTER);
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.waitForFunction(() => !document.querySelector('.snow-sky,.snow-cap,.snow-caps'));
+  await page.waitForFunction(() => !document.querySelector('.snow-sky,.snow-air,.snow-cap,.snow-caps'));
   await context.close();
   console.log('snow ok');
  } finally { await browser.close(); }
