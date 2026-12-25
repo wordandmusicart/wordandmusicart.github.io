@@ -23,7 +23,6 @@ import numpy as np
 from PIL import Image
 
 from portrait_crop import ROOT, largest_face, measure
-from sync_programme_portraits import TILES
 
 BANDS = {'width': (0.39, 0.60), 'cx': (0.38, 0.62), 'eye': (0.33, 0.40)}
 NO_FRONTAL_FACE = {
@@ -106,6 +105,12 @@ class PortraitCrops(unittest.TestCase):
                 with self.subTest(page=str(page.relative_to(ROOT))):
                     self.assertTrue(tag.startswith('/assets/img/circles/'), tag)
 
+    def test_concerts_show_only_finished_tiles(self):
+        for page in sorted([*ROOT.glob('concert*.html'), *ROOT.glob('concerts/*.html'), *ROOT.glob('en/concert*.html'), *ROOT.glob('en/concerts/*.html')]):
+            for src in re.findall(r'<div class="ph performer-portrait"[^>]*>\s*<img[^>]*?src="([^"]*)"', page.read_text()):
+                with self.subTest(page=str(page.relative_to(ROOT))):
+                    self.assertTrue(src.startswith('/assets/img/tiles/'), src)
+
     def test_crops_stay_inside_the_photograph(self):
         for a in ARTISTS:
             p = a.get('portrait')
@@ -113,9 +118,6 @@ class PortraitCrops(unittest.TestCase):
                 continue
             # A cut-out circle may reach past the photograph: the background is drawn.
             boxes = [] if 'circle' in p else [('circle', p.get('circle_crop', p.get('crop')), 1)]
-            tile = p.get('programme_crop') or TILES.get(a['id'])
-            if tile:
-                boxes.append(('tile', {'x': tile[0], 'y': tile[1], 'size': tile[2]}, 1.25))
             for kind, c, ratio in boxes:
                 if not c:
                     continue

@@ -30,28 +30,6 @@ SUPPORTING = {
         'den-yatsziuen', 'valentyna-frolova', 'anna-bielanova',
         'albina-holenach', 'yelyzaveta-bielous'},
 }
-# Separate 4:5 views; circle refinement never changes approved new-page tiles.
-TILES = {
-    'anzhelina-shvachka': (0, 56.486486486486484, 1045),
-    'liliia-hrevtsova': (1080, 900, 1400),
-    'serhii-mahera': (0, 0, 300),
-    'hanna-semets': (450, 0, 3600),
-    'mariia-popovych': (300, 450, 1800),
-    'mykola-chykarenko': (270, 0, 1960),
-    'hennadii-taraniuk': (750, 1300, 3000),
-    'nataliia-shmelova': (0, 0, 2400),
-    'anastasiia-povazhna': (420, 480, 1500),
-    'ihor-povazhnyi': (295, 0, 1900),
-    'oleksandr-ponomarenko': (380, 440, 1700),
-    'oleksandr-vostriakov': (360, 260, 1600),
-    'kateryna-yasenchuk': (0, 0, 2400),
-    'albina-holenach': (150, 510, 1450),
-    'yelyzaveta-bielous': (300, 240, 1800),
-    'daria-pohorila': (400, 350, 1600),
-    'viktoriia-shvets': (0, 0, 1120),
-    'viktoriia-mramornova': (0, 40, 896),
-}
-
 # Owner-selected circular presentation on this programme only.
 CIRCULAR = {'heartstrings': {'oleksandr-vostriakov'}}
 
@@ -63,22 +41,9 @@ def circle_tile(a, lang):
     return '<div class="ph performer-poster-detail performer-circle-detail">' + circle + '</div>'
 
 
-# Pages whose 4:5 tiles stand on the shared light background (owner, 25.12.2026).
-LIGHT_TILES = {'new-year-fantasy-27122026', 'concert'}
-
-
-def light_tile(a, lang):
-    t = a['portrait']['tile']
-    base = t['src'].rsplit('.', 1)[0]
-    return (f'<div class="ph performer-portrait"><img src="{t["src"]}" srcset="{base}-600.webp 600w, {t["src"]} {t["width"]}w" '
-            f'sizes="(max-width:900px) 45vw, 23vw" alt="{html.escape(a["name"][lang])}" width="{t["width"]}" height="{t["height"]}" '
-            'loading="lazy" decoding="async" draggable="false"></div>')
-
-
-def tile(a, lang, light=False):
+def tile(a, lang):
+    """Finished 4:5 cut-out on the shared light background (owner, 25.12.2026)."""
     p = a['portrait']
-    if light and p and 'tile' in p:
-        return light_tile(a, lang)
     if not p:
         return '<div class="ph performer-placeholder" aria-hidden="true"></div>'
     if 'label' in p:
@@ -88,16 +53,13 @@ def tile(a, lang, light=False):
         sizes = f'(max-width:900px) {45*scale:.1f}vw, {23*scale:.1f}vw'
         circle = re.sub(r'sizes="[^"]*"', f'sizes="{sizes}"', circle)
         return '<div class="ph performer-poster-detail">' + circle + '</div>'
-    x, y, width = p.get('programme_crop') or TILES[a['id']]
-    image = re.search(r'<img .*?>', photograph(a, lang, original=True))[0]
-    style = (f'width:{p["width"]/width*100:.5f}%;height:auto;max-width:none;'
-             f'left:{-x/width*100:.5f}%;top:{-y/(width*1.25)*100:.5f}%')
-    image = re.sub(r'style="[^"]*"', f'style="{style}"', image)
-    # At <900px the programme has two columns, otherwise four.
-    scale = p['width']/width
-    sizes = f'(max-width:900px) {45*scale:.1f}vw, {23*scale:.1f}vw'
-    image = re.sub(r'sizes="[^"]*"', f'sizes="{sizes}"', image)
-    return f'<div class="ph performer-portrait" data-crop="{x},{y},{width}">{image}</div>'
+    if 'tile' not in p:
+        raise SystemExit(f'{a["id"]}: no finished 4:5 tile (portrait.tile), see docs/design-system.md §6')
+    t = p['tile']
+    small = f'{t["src"].rsplit(".", 1)[0]}-600.webp 600w, ' if t['width'] > 600 else ''
+    return (f'<div class="ph performer-portrait"><img src="{t["src"]}" srcset="{small}{t["src"]} {t["width"]}w" '
+            f'sizes="(max-width:900px) 45vw, 23vw" alt="{html.escape(a["name"][lang])}" width="{t["width"]}" height="{t["height"]}" '
+            'loading="lazy" decoding="async" draggable="false"></div>')
 
 
 def div_end(source, start):
@@ -137,15 +99,12 @@ def sync(path):
             a = NAMES[html.unescape(alt[1]).split(' — ')[0]]
             return re.sub(r'alt="[^"]*"', f'alt="{alt[1]}"', photograph(a, language))
         source = re.sub(r'<span class="artist-portrait[^\"]*">.*?</span>', refresh, source, flags=re.S)
-        def refresh_programme_crop(match):
+        def refresh_tile(match):
             alt = re.search(r'alt="([^\"]*)"', match[0])
             a = NAMES.get(html.unescape(alt[1])) if alt else None
-            light = path.stem in LIGHT_TILES and a and 'tile' in a['portrait']
-            if not a or not (light or a['portrait'].get('programme_crop')):
-                return match[0]
-            return tile(a, language, light)
+            return tile(a, language) if a else match[0]
         return re.sub(r'<div class="ph performer-portrait"[^>]*>.*?</div>',
-                      refresh_programme_crop, source, flags=re.S)
+                      refresh_tile, source, flags=re.S)
     match = re.search(r'<section class="artists" id="artists">.*?</section>', source, re.S)
     if not match:
         return source
@@ -167,7 +126,7 @@ def sync(path):
         contents = card[heading.start():-6]
         photo = (photograph(a, language) if group == 'supporting' else
                  circle_tile(a, language) if a['id'] in CIRCULAR.get(path.stem, set()) else
-                 tile(a, language, light=path.stem in LIGHT_TILES))
+                 tile(a, language))
         grouped[group].append('<div>' + photo + contents + '</div>')
     old_groups = list(re.finditer(r'<div class="people(?: [^"]*)?">', match[0]))
     prefix = match[0][:old_groups[0].start()]
