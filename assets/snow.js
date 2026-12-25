@@ -1,4 +1,4 @@
-/* Winter snow (December and January): dots fall behind the content, crumble
+/* Winter snow (December and January): dots float down behind the content, crumble
    into grains and pile up in drifts on the top edges of the header, pictures
    and buttons. The pointer or a finger sweeps the drifts away.
    Rules: docs/design-system.md §8. */
@@ -6,8 +6,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (reduced.matches || ![11, 0].includes(new Date().getMonth())) return;
 
-  const CELL = 8;          // grid of the falling dots, px
-  const TICK = 60;         // ms between their steps
+  const FRAME = 1000 / 30; // ms between frames of the fall
   const CATCH = .5;        // share of dots an edge stops; the rest pass behind it
   const GRAIN = 1;         // settled snow is made of grains this big, px
   const PEAK = 20;         // deepest natural drift, px
@@ -25,7 +24,7 @@
   const near = new Set();
   const restless = new Set();
   const bands = [];
-  let flakes = [], width = 0, height = 0, ratio = 1, ticks = 0, timer = 0;
+  let flakes = [], width = 0, height = 0, ratio = 1, ticks = 0, fall = 0, nap = 0, shown = 0;
   let loose = [], frame = 0, last = 0;
   let sky, air, layer, observer, themes;
 
@@ -54,11 +53,14 @@
 
   /* Falling snow */
   const spawn = (flake, y) => {
-    flake.x = Math.floor(Math.random() * Math.ceil(width / CELL)) * CELL + CELL / 2;
+    flake.lane = Math.random() * width;      // the line it sways around
     flake.y = y;
     flake.size = Math.random() < .3 ? 1.5 : .75;
-    flake.pace = flake.size > 1 ? 2 : 3 + Math.floor(Math.random() * 2);
-    flake.phase = Math.floor(Math.random() * 12);
+    flake.speed = flake.size > 1 ? 55 + Math.random() * 20 : 30 + Math.random() * 18; // px a second
+    flake.sway = 4 + Math.random() * 10;
+    flake.turn = .4 + Math.random() * .6;
+    flake.phase = Math.random() * 7;
+    flake.x = flake.lane + Math.sin(flake.phase) * flake.sway;
     return flake;
   };
   const paint = (context, dx, dy) => {
@@ -307,7 +309,7 @@
     redraw(surface);
   };
   const usable = (surface, box) => {
-    if (box.width < CELL * 6 || !box.height) return false;
+    if (box.width < 48 || !box.height) return false;
     // The header is a panel on desktop and its logo is one on phones, each only while its background shows.
     if (surface.el.matches('.hdr>.logo')) {
       const panel = getComputedStyle(surface.el, '::before');
@@ -356,19 +358,27 @@
       observer.observe(el);
     }
   };
-  const step = () => {
-    if (document.hidden) return;
-    if (ticks++ % 16 === 0) collect();
-    measure();
-    for (const flake of flakes) {
-      if ((ticks + flake.phase) % flake.pace) continue;
-      const from = flake.y;
-      flake.y += CELL;
-      if (flake.y > height + CELL || settle(flake, from)) spawn(flake, -CELL / 2);
-      else if (Math.random() < .12) flake.x += Math.random() < .5 ? CELL : -CELL;
+  // Sleep between frames, then draw in step with the screen: even on 60 and 120 Hz.
+  const next = () => { nap = setTimeout(() => { fall = requestAnimationFrame(step); }, FRAME - 8); };
+  const step = now => {
+    if (now - shown < FRAME - 4) { fall = requestAnimationFrame(step); return; }
+    next();
+    const time = Math.min(.1, (now - shown) / 1000);
+    shown = now;
+    if (ticks % 30 === 0) collect();
+    // Scrolling places the drifts by itself; this follows menus and hovers.
+    if (ticks++ % 2 === 0) {
+      measure();
+      // Fresh snow settles calmly; only swept snow needs every frame.
+      if (!frame) relax();
     }
-    // Fresh snow settles at the pace of the fall; only swept snow needs every frame.
-    if (!frame) relax();
+    for (const flake of flakes) {
+      const from = flake.y;
+      flake.y += flake.speed * time;
+      flake.phase += flake.turn * time;
+      flake.x = flake.lane + Math.sin(flake.phase) * flake.sway;
+      if (flake.y > height + 4 || settle(flake, from)) spawn(flake, -4);
+    }
     paintSky();
   };
   const recolour = () => {
@@ -386,12 +396,13 @@
     for (const band of bands) band.context = null;
     const amount = Math.min(260, Math.round(width * height / 5000));
     flakes = flakes.slice(0, amount);
-    while (flakes.length < amount) flakes.push(spawn({}, Math.floor(Math.random() * height / CELL) * CELL + CELL / 2));
+    while (flakes.length < amount) flakes.push(spawn({}, Math.random() * height));
     paintSky();
   };
 
   const stop = () => {
-    clearInterval(timer);
+    clearTimeout(nap);
+    cancelAnimationFrame(fall);
     cancelAnimationFrame(frame);
     removeEventListener('pointermove', point);
     removeEventListener('touchmove', touch);
@@ -437,7 +448,7 @@
     addEventListener('scroll', follow, {capture:true, passive:true});
     reduced.addEventListener('change', () => { if (reduced.matches) stop(); });
     resize();
-    timer = setInterval(step, TICK);
+    next();
   };
   if (document.readyState === 'complete') start(); else addEventListener('load', start, {once:true});
 })();
