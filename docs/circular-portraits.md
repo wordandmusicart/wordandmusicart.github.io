@@ -142,6 +142,7 @@ Background + Enhance edge; red curtain spill removed from hair edges only.
 Faces are not retouched. 4:5 tiles, posters and photographs keep their own
 background. Exceptions: Alona Makhinia's photograph ends at the crown, so her
 circle starts there; Miao Xinyue and Iryna Shelest sit slightly higher
-(eyes 34 %); the tall hair of Liliia Hrevtsova and Albina Holenach leaves 1–2 %
-above it; the cut camera at the edge of Kyrylo Rusanivsky's circle is
+(eyes 34 %); tall or loose hair (Hrevtsova, Holenach,
+Terentiev, Maliovanyi and a few others) leaves 1–2 % above it; the stage
+microphone in front of Nykyta Naumov is part of the photograph and stays; the cut camera at the edge of Kyrylo Rusanivsky's circle is
 painted out as shirt fabric. This supersedes the earlier circle crops above.

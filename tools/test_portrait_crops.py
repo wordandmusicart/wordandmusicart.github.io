@@ -29,10 +29,14 @@ NO_FRONTAL_FACE = {
     'iryna-lytvynenko': 'profile at the piano',
     'viktoriia-shvets': 'profile at the piano',
     'viktoriia-mramornova': 'profile at the piano',
-    'oleksii-maliovanyi': 'fringe over the brows: the detector reads the eye line 2-5 % too low',
+    'oleksii-maliovanyi': 'fringe down to the eyes: the detector sees a smaller, lower face (0.387 wide, eye 0.39)',
 }
 ARTISTS = json.loads((ROOT / 'assets/artists.json').read_text())
 ARTISTS += [t for t in json.loads((ROOT / 'assets/team.json').read_text()) if 'id' in t]
+
+
+# The photograph itself ends at the crown: replace the photograph, not the crop.
+CUT_AT_THE_CROWN = {'alona-makhinia'}
 
 
 class PortraitCrops(unittest.TestCase):
@@ -51,6 +55,19 @@ class PortraitCrops(unittest.TestCase):
                 sides = [abs(pixels[y:y + 12, x:x + 12] - reference[y:y + 12, x:x + 12]).mean()
                          for y, x in ((30, 45), (30, 183))]
                 self.assertLess(min(sides), 6, 'background differs from tools/portrait-background.webp')
+
+    def test_minimal_air_above_the_head(self):
+        # Target 2-7 % (owner, 25 December 2026); loose hair and rounding get 1.5 %.
+        reference = np.array(Image.open(ROOT / 'tools/portrait-background.webp').convert('RGB').resize((400, 400)), int)
+        for a in ARTISTS:
+            p = a.get('portrait')
+            if not p or a['id'] in CUT_AT_THE_CROWN:
+                continue
+            with self.subTest(artist=a['id']):
+                pixels = np.array(Image.open(ROOT / p['circle']['src'].lstrip('/')).convert('RGB').resize((400, 400)), int)
+                head = (abs(pixels - reference).max(2) > 24)[:, 80:320].sum(1) >= 12
+                air = int(np.argmax(head)) / 400
+                self.assertTrue(0.005 <= air <= 0.085, f'air above the head {air:.3f}, wanted 0.02-0.07')
 
     def test_pages_show_only_finished_circles(self):
         for page in sorted([*ROOT.glob('*.html'), *ROOT.glob('concerts/*.html'), *ROOT.glob('en/**/*.html')]):
