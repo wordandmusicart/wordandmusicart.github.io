@@ -1,7 +1,8 @@
 /* Winter snow (December and January): dots float down behind the content, crumble
    into grains and pile up in drifts on the top edges of the header, pictures
-   and buttons. The pointer or a finger sweeps the drifts away; on phones a
-   panel that gives way to another shakes its snow off.
+   and buttons. Scrolling carries the dots along with parallax. The pointer or a
+   finger sweeps the drifts away; on phones a panel that gives way to another
+   shakes its snow off.
    Rules: docs/design-system.md §8. */
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -28,7 +29,7 @@
   const shaken = new Map();
   const bands = [];
   let flakes = [], width = 0, height = 0, ratio = 1, ticks = 0, fall = 0, nap = 0, shown = 0;
-  let loose = [], frame = 0, last = 0;
+  let loose = [], frame = 0, last = 0, position = 0;
   let sky, air, layer, observer, themes, panels;
 
   const make = (tag, name) => {
@@ -59,12 +60,22 @@
     flake.lane = Math.random() * width;      // the line it sways around
     flake.y = y;
     flake.size = Math.random() < .3 ? 1.5 : .75;
+    flake.depth = flake.size > 1 ? .5 + Math.random() * .2 : .15 + Math.random() * .2; // share of the scroll it follows
     flake.speed = flake.size > 1 ? 55 + Math.random() * 20 : 30 + Math.random() * 18; // px a second
     flake.sway = 4 + Math.random() * 10;
     flake.turn = .4 + Math.random() * .6;
     flake.phase = Math.random() * 7;
     flake.x = flake.lane + Math.sin(flake.phase) * flake.sway;
     return flake;
+  };
+  /* Parallax: scrolling carries the snow along, near dots faster than far ones.
+     What leaves at one edge comes back at the other, so the snow stays even. */
+  const carry = () => {
+    const before = position;
+    position = scrollY + main.scrollTop; // on phones the home page scrolls inside <main>
+    const moved = position - before, span = height + 8;
+    for (const flake of flakes) flake.y = ((flake.y + 4 - moved * flake.depth) % span + span) % span - 4;
+    for (const grain of loose) grain.y -= moved * .5;
   };
   const paint = (context, dx, dy) => {
     context.clearRect(0, 0, width, height);
@@ -432,6 +443,7 @@
     const amount = Math.min(260, Math.round(width * height / 5000));
     flakes = flakes.slice(0, amount);
     while (flakes.length < amount) flakes.push(spawn({}, Math.random() * height));
+    carry();
     paintSky();
   };
 
@@ -446,11 +458,12 @@
     themes?.disconnect();
     panels?.disconnect();
     removeEventListener('resize', resize);
-    removeEventListener('scroll', follow, true);
+    removeEventListener('scroll', scroll, true);
     system.removeEventListener('change', recolour);
     document.querySelectorAll('.snow-sky,.snow-air,.snow-cap,.snow-caps,.snow-band,.snow-perch').forEach(el => el.remove());
   };
   const follow = () => { measure(); paintSky(); };
+  const scroll = () => { carry(); follow(); };
   const system = matchMedia('(prefers-color-scheme: dark)');
   const phone = matchMedia('(max-width:1100px)');
   const start = () => {
@@ -495,7 +508,7 @@
     addEventListener('pointermove', point, {passive:true});
     addEventListener('touchmove', touch, {passive:true});
     addEventListener('touchend', lift, {passive:true});
-    addEventListener('scroll', follow, {capture:true, passive:true});
+    addEventListener('scroll', scroll, {capture:true, passive:true});
     reduced.addEventListener('change', () => { if (reduced.matches) stop(); });
     resize();
     next();

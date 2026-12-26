@@ -27,9 +27,11 @@ const inked = () => {
  const sum = selector => [...document.querySelectorAll(selector)].reduce((n,c) => n+count(c), 0);
  return {sky:sum('.snow-sky'), caps:sum('.snow-cap')};
 };
-async function open(browser, path, width, height, time, options={}) {
+async function open(browser, path, width, height, time, {seed, ...options}={}) {
  const context = await browser.newContext({viewport:{width,height}, timezoneId:'Europe/Kyiv', ...options});
  await context.addInitScript(() => sessionStorage.setItem('wm-seen','1'));
+ // The same snow on every run, for tests that follow single dots.
+ if (seed) await context.addInitScript(state => { Math.random = () => (state = state*16807%2147483647)/2147483647; }, seed);
  const page = await context.newPage();
  const errors = [];
  page.on('pageerror', error => errors.push(String(error)));
@@ -42,7 +44,7 @@ async function open(browser, path, width, height, time, options={}) {
 (async () => {
  for (const file of pages('.')) {
   const html = readFileSync(join(ROOT, file), 'utf8');
-  assert.equal((html.match(/<script src="\/assets\/snow\.js\?v=5" defer><\/script>/g) || []).length, 1, file+': loads snow.js once');
+  assert.equal((html.match(/<script src="\/assets\/snow\.js\?v=6" defer><\/script>/g) || []).length, 1, file+': loads snow.js once');
  }
  const browser = await (process.env.BROWSER === 'webkit' ? webkit : chromium).launch();
  try {
@@ -129,6 +131,56 @@ async function open(browser, path, width, height, time, options={}) {
    await page.clock.runFor(4000);
    assert.equal((await state()).flying, false, 'the shaken snow comes to rest');
    assert.deepEqual(errors, [], 'panels: no page errors');
+   await context.close();
+  }
+  // Scrolling carries the falling snow along, near dots faster than far ones (owner, 26.12.2026).
+  for (const [path,width,height] of [['/concert.html',390,844],['/en/artists.html',1440,900],['/',390,844],['/',1440,900]]) {
+   const label = `parallax ${path} ${width}`;
+   const {page, context, errors} = await open(browser, path, width, height, WINTER, {seed:7});
+   await page.clock.pauseAt(new Date(WINTER.getTime()+60000)); // nothing falls: only the scroll moves the dots
+   const dots = () => page.evaluate(() => {
+    const canvas = document.querySelector('body>.snow-sky'), {width:w,height:h} = canvas;
+    const {data} = canvas.getContext('2d').getImageData(0,0,w,h), seen = new Uint8Array(w*h), found = [];
+    for (let start = 0; start < w*h; start++) {
+     if (seen[start] || !data[start*4+3]) continue;
+     const stack = [start]; let mass = 0, x = 0, y = 0; seen[start] = 1;
+     while (stack.length) {
+      const at = stack.pop(), alpha = data[at*4+3], cx = at%w, cy = (at-cx)/w;
+      mass += alpha; x += cx*alpha; y += cy*alpha;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+       const nx = cx+dx, ny = cy+dy, next = ny*w+nx;
+       if (nx >= 0 && nx < w && ny >= 0 && ny < h && !seen[next] && data[next*4+3]) { seen[next] = 1; stack.push(next); }
+      }
+     }
+     found.push({x:x/mass, y:y/mass, mass});
+    }
+    return found;
+   });
+   const go = async y => {
+    const position = await page.evaluate(top => {
+     const main = document.querySelector('main'), scroller = getComputedStyle(main).overflowY === 'auto' ? main : document.scrollingElement;
+     scroller.scrollTo({top,behavior:'instant'});
+     return scroller.scrollTop;
+    }, y);
+    await page.waitForTimeout(200);
+    return position;
+   };
+   const before = await dots(), moved = await go(path === '/' ? height : 200), after = await dots();
+   assert.ok(moved >= 150, label+': the page scrolls');
+   // A dot keeps its column, so a column with one dot in both pictures shows how far it went.
+   const alone = (list, x) => { const near = list.filter(d => Math.abs(d.x-x) < 1.2); return near.length === 1 && near[0]; };
+   const inside = d => d.y > 4 && d.y < height-4;
+   const shifts = before.filter(d => inside(d) && alone(before,d.x)).map(d => ({d, to:alone(after,d.x)}))
+    .filter(({d,to}) => to && inside(to) && Math.abs(to.x-d.x) < .5 && Math.abs(to.mass/d.mass-1) < .25)
+    .map(({d,to}) => ({mass:d.mass, share:((d.y-to.y+height+8)%(height+8))/moved}));
+   const heaviest = Math.max(...shifts.map(s => s.mass));
+   const mean = list => list.reduce((n,s) => n+s.share, 0)/list.length;
+   const near = shifts.filter(s => s.mass > heaviest*.6), far = shifts.filter(s => s.mass < heaviest*.45);
+   assert.ok(near.length > 3 && far.length > 8, `${label}: enough dots to compare (${near.length}, ${far.length})`);
+   assert.ok(shifts.every(s => s.share > .08 && s.share < .85), `${label}: every dot follows the page, slower than the content: ${shifts.map(s => s.share.toFixed(2))}`);
+   assert.ok(mean(near) > mean(far)+.2, `${label}: near snow moves faster than far snow: ${mean(near).toFixed(2)} and ${mean(far).toFixed(2)}`);
+   assert.ok(Math.abs(after.length-before.length) < before.length*.2, label+': the snow stays as dense');
+   assert.deepEqual(errors, [], label+': no page errors');
    await context.close();
   }
   for (const colorScheme of ['light','dark']) {
