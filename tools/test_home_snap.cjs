@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Home scrolls one full-screen slide at a time on desktop (document) and portrait mobile (<main> container); landscape phones and other pages scroll freely.
+/* Home scrolls one full-screen slide at a time on desktop (document), portrait mobile and compact landscape such as an unfolded iPhone Duo (<main> container); landscape phones and other pages scroll freely.
  * SITE_URL=http://127.0.0.1:4175 node tools/test_home_snap.cjs
  */
 const assert = require('node:assert/strict');
@@ -195,6 +195,65 @@ const mainSnapType = page => page.evaluate(() => getComputedStyle(document.query
     await page.waitForTimeout(350);
     assert.equal(await page.locator('.menu-btn').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(237, 237, 237)', 'open drawer restores normal --btn contrast');
   }, 'dark');
+  // iPhone Duo unfolded in Safari: 951x537 with the toolbar, ~620 without it; 951x700 covers small landscape windows.
+  for (const route of ['/', '/en/']) for (const [vp, scheme] of [[{width: 951, height: 537}, 'light'], [{width: 951, height: 620}, 'dark'], [{width: 1024, height: 700}, 'light']]) {
+    await test(`${route} compact landscape ${vp.width}x${vp.height} ${scheme} fits every scene`, vp, route, async page => {
+      assert.equal(await snapType(page), 'none');
+      assert.equal(await mainSnapType(page), 'y mandatory');
+      const count = await page.locator('.home-scene').count();
+      assert.equal(count, 6);
+      for (let i = 0; i < count; i++) {
+        const r = await page.evaluate(async index => {
+          const main = document.querySelector('body.home > main');
+          const scene = document.querySelectorAll('.home-scene')[index];
+          main.scrollTo({top: scene.getBoundingClientRect().top + main.scrollTop, behavior: 'instant'});
+          await new Promise(done => setTimeout(done, 350));
+          const box = scene.getBoundingClientRect(), hits = [];
+          const btn = document.querySelector('.menu-btn').getBoundingClientRect();
+          const logo = document.querySelector('.hdr > .logo').getBoundingClientRect();
+          for (const el of scene.querySelectorAll('a, button, h1, h2, p, img, .meta, .venue-caption, footer > div')) {
+            const e = el.getBoundingClientRect();
+            if (!e.width || !e.height) continue;
+            const name = `${el.tagName}.${el.className} ${(el.textContent || '').trim().slice(0, 20)}`;
+            if (!el.closest('.next-banner, .card .pic, .tile') && (e.bottom > innerHeight || e.top < 0)) hits.push(`${name} leaves the screen`);
+            for (const [what, b] of [['menu', btn], ['logo', logo]]) if (e.right > b.left && e.left < b.right && e.bottom > b.top - 4 && e.top < b.bottom + 4) hits.push(`${name} under ${what}`);
+          }
+          const probe = document.createElement('i');
+          probe.style.color = `var(--${scene.classList.contains('about') ? 'ink' : 'paper'})`;
+          document.body.append(probe);
+          const want = getComputedStyle(probe).color;
+          probe.remove();
+          return {id: scene.id, top: Math.round(box.top), height: Math.round(box.height), over: scene.scrollHeight - scene.clientHeight, hits, want, canvas: getComputedStyle(document.documentElement).backgroundColor, body: getComputedStyle(document.body).backgroundColor, docW: document.documentElement.scrollWidth};
+        }, i);
+        assert.ok(Math.abs(r.top) <= 1, `${r.id} aligned: ${r.top}`);
+        assert.ok(Math.abs(r.height - vp.height) <= 1, `${r.id} height ${r.height}`);
+        assert.ok(r.over <= 1, `${r.id} overflows by ${r.over}`);
+        assert.ok(r.docW <= vp.width, `${r.id} page width ${r.docW}`);
+        assert.deepEqual(r.hits, [], r.id);
+        assert.equal(r.body, 'rgba(0, 0, 0, 0)', 'an opaque body would hide the scene colour from Safari');
+        assert.equal(r.canvas, r.want, `${r.id}: Safari paints its bars with the scene colour`);
+      }
+    }, scheme);
+  }
+  await test('/ phone: Safari bars follow the inverted scene', {width: 382, height: 580}, '/', async page => {
+    const canvas = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+    assert.equal(await canvas(), 'rgb(245, 245, 245)');
+    await page.evaluate(() => document.getElementById('about').scrollIntoView({behavior: 'instant'}));
+    await page.waitForTimeout(350);
+    assert.equal(await canvas(), 'rgb(22, 22, 22)');
+  });
+  await test('/ folding and unfolding a Duo keeps the scene', {width: 382, height: 580}, '/', async page => {
+    const top = id => page.evaluate(name => Math.round(document.getElementById(name).getBoundingClientRect().top), id);
+    for (const id of ['about', 'media']) {
+      await page.evaluate(name => document.getElementById(name).scrollIntoView({behavior: 'instant'}), id);
+      await page.waitForTimeout(500);
+      for (const size of [{width: 951, height: 537}, {width: 382, height: 580}]) {
+        await page.setViewportSize(size);
+        await page.waitForTimeout(900);
+        assert.ok(Math.abs(await top(id)) <= 1, `${id} at ${size.width}: ${await top(id)}`);
+      }
+    }
+  });
   await test('/ short landscape phone scrolls freely', {width: 844, height: 390}, '/', async page => {
     assert.equal(await snapType(page), 'none');
     assert.equal(await mainSnapType(page), 'none');

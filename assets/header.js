@@ -131,6 +131,8 @@
     if (state.logoInv !== lastLogoInverted) {
       lastLogoInverted = state.logoInv;
       header.classList.toggle('is-inverted', state.logoInv);
+      // Safari paints its bars with the page canvas: it takes the colour of the scene on screen.
+      document.documentElement.classList.toggle('scene-inverted', state.logoInv);
     }
     if (button && state.btnInv !== lastBtnInverted) {
       lastBtnInverted = state.btnInv;
@@ -244,6 +246,28 @@
   header.addEventListener('focusin', () => showHeader(true));
   window.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
   homeMain?.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
+  if (homeMain) {
+    // Folding or unfolding a phone changes the number of slides: stay on the scene that was on screen.
+    const scenes = [...homeMain.querySelectorAll('.home-scene')];
+    let scene = null;
+    let settled = innerWidth;
+    let folding = 0;
+    // Safari re-snaps before it reports the new size: a scroll at an unsettled width is not the reader's.
+    const remember = () => {
+      if (folding || innerWidth !== settled) return;
+      scene = scenes.find(item => { const r = item.getBoundingClientRect(); return r.top <= innerHeight / 2 && r.bottom > innerHeight / 2; }) || scene;
+    };
+    const restore = () => scene?.scrollIntoView({ behavior: 'instant' });
+    homeMain.addEventListener('scrollend', remember, { passive: true });
+    window.addEventListener('scrollend', remember, { passive: true });
+    window.addEventListener('load', remember, { once: true });
+    window.addEventListener('resize', () => {
+      if (!mobile.matches || (innerWidth === settled && !folding)) { settled = innerWidth; return; }
+      clearTimeout(folding);
+      restore();
+      folding = setTimeout(() => { restore(); settled = innerWidth; requestAnimationFrame(() => { folding = 0; }); }, 400);
+    });
+  }
   window.addEventListener('pageshow', () => { lastY = Math.max(0, scrollY); updateHeaderScrolled(lastY); wasSubnavPinned = subnavPinnedAtTop(); showHeader(!wasSubnavPinned); updateSubnav(); updateStickyBuy(); updateLogoContrast(); });
   window.addEventListener('resize', () => { updateHeaderScrolled(Math.max(0, scrollY)); wasSubnavPinned = subnavPinnedAtTop(); if (wasSubnavPinned && !menuOpen) showHeader(false); else if (pinned()) showHeader(true); updateSubnav(); updateStickyBuy(); updateLogoContrast(); });
   mobile.addEventListener('change', () => { lastHeaderVisible = null; lastLogoInverted = null; lastBtnInverted = null; setMenu(false); updateNavInert(); updateHeaderScrolled(Math.max(0, scrollY)); wasSubnavPinned = subnavPinnedAtTop(); if (wasSubnavPinned) showHeader(false); else if (pinned()) showHeader(true); updateSubnav(); updateLogoContrast(); });
