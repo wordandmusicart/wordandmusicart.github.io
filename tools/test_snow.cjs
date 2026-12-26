@@ -42,7 +42,7 @@ async function open(browser, path, width, height, time, options={}) {
 (async () => {
  for (const file of pages('.')) {
   const html = readFileSync(join(ROOT, file), 'utf8');
-  assert.equal((html.match(/<script src="\/assets\/snow\.js\?v=4" defer><\/script>/g) || []).length, 1, file+': loads snow.js once');
+  assert.equal((html.match(/<script src="\/assets\/snow\.js\?v=5" defer><\/script>/g) || []).length, 1, file+': loads snow.js once');
  }
  const browser = await (process.env.BROWSER === 'webkit' ? webkit : chromium).launch();
  try {

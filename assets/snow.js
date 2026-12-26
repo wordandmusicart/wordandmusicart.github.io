@@ -339,6 +339,8 @@
   };
   const usable = (surface, box) => {
     if (box.width < 48 || !box.height) return false;
+    // A panel that has faded out in place holds no snow.
+    if (surface.floating && getComputedStyle(surface.el).visibility === 'hidden') return false;
     // The header is a panel on desktop and its logo is one on phones, each only while its background shows.
     if (surface.el.matches('.hdr>.logo')) {
       const panel = getComputedStyle(surface.el, '::before');

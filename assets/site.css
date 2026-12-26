@@ -181,7 +181,16 @@ body:has(.hdr.is-hidden) :is(.subnav,.snow-perch){top:24px}
 .subnav ~ section[id]{scroll-margin-top:168px}
 body:has(.hdr.is-hidden) .subnav ~ section[id]{scroll-margin-top:92px}
 @media (max-width:1100px){.snow-perch{top:16px}.subnav{top:16px;width:calc(100% - 32px);padding-inline:16px}.subnav ~ section[id]{scroll-margin-top:84px}}
-@media (prefers-reduced-motion:reduce){.subnav,.subnav .links a::after{transition:none}}
+/* Верхні плашки на телефоні тануть на місці й ніколи не проходять крізь верхній край: інакше Safari на iPhone заливає зону годинника суцільною смугою. --linger дає підменю дотанути закріпленим уже поза <main>. */
+@media (max-width:1100px){
+ :root{--linger:560px}
+ .subnav{margin-bottom:calc(-1*var(--linger));transition:top 700ms cubic-bezier(.4,0,.2,1),opacity var(--hover) var(--ease),visibility 0s}
+ .subnav:not(:has(.r)):has(+ .artists){margin-bottom:calc(88px - var(--linger))}
+ .subnav+*,.snow-perch+.subnav{margin-top:var(--linger)}
+ .snow-perch:has(+ .subnav){margin-bottom:calc(-52px - var(--linger));transition:top 700ms cubic-bezier(.4,0,.2,1),opacity var(--hover) var(--ease)}
+ .subnav.is-away{opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--hover) var(--ease),visibility 0s var(--hover)}.snow-perch:has(+ .subnav.is-away){opacity:0}
+}
+@media (prefers-reduced-motion:reduce){.subnav,.subnav.is-away,.snow-perch,.subnav .links a::after{transition:none}}
 .split{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
 .split .lab{grid-column:span 3}
 .split .body{grid-column:4/span 7;display:flex;flex-direction:column;gap:32px}
@@ -429,7 +438,7 @@ body{padding-top:112px}
  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.hdr>.logo::before{background:var(--paper)}}
  .hdr .logo img{height:22px}
  .hdr.is-hidden{transform:none;opacity:1;pointer-events:none}
- .hdr.is-hidden>.logo{transform:translate3d(0,calc(-100% - 24px),0);opacity:0;pointer-events:none}
+ .hdr.is-hidden>.logo{opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--hover) var(--ease),visibility 0s var(--hover)}
  .home .hdr>.logo{width:auto;max-width:none;padding:0 8px;border-radius:0}
  .home .hdr>.logo::before{display:none}
  .home .hdr.is-inverted>.logo .logo-light{display:none}
@@ -555,7 +564,7 @@ body{padding-top:112px}
 /* ВАЖЛИВО: кнопка «Квитки» тимчасово прихована після завершення події (немає активних продажів); важливий код, не видаляти! */
 /* .hdr .btn-acc,.hdr nav>.mobile-ticket{display:none !important} */
 
-@media (prefers-reduced-motion:reduce){.hdr.wrap,.hdr::before,.hdr>.logo,.hdr>.logo::before,.hdr>.logo>.snow-cap,.hdr.is-hidden,.sticky-buy,.menu-btn{transition:none}.menu-btn .line,.menu-btn .lbl,.nav-backdrop,.hdr nav,.hdr nav>a,.hdr nav .mobile-lang,.hdr nav>.mobile-ticket{transition:none !important;transform:none !important}}
+@media (prefers-reduced-motion:reduce){.hdr.wrap,.hdr::before,.hdr>.logo,.hdr>.logo::before,.hdr>.logo>.snow-cap,.hdr.is-hidden,.hdr.is-hidden>.logo,.sticky-buy,.menu-btn{transition:none}.menu-btn .line,.menu-btn .lbl,.nav-backdrop,.hdr nav,.hdr nav>a,.hdr nav .mobile-lang,.hdr nav>.mobile-ticket{transition:none !important;transform:none !important}}
 
 /* Auto / light / dark: the same quiet icon controls as rusanivsky.com. */
 .ftr nav{align-items:center;gap:20px}

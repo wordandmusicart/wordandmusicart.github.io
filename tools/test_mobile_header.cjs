@@ -23,7 +23,7 @@ async function settledVisibility(page, visible) {
     const opacity = Number(getComputedStyle(logo).opacity);
     const btnRect = btn.getBoundingClientRect();
     const btnOk = !header.inert && !btn.inert && btnRect.width > 0 && btnRect.bottom <= innerHeight;
-    return btnOk && (expected ? !logo.inert && rect.top >= 0 && opacity >= 0.99 : logo.inert && rect.bottom <= 0 && opacity <= 0.01);
+    return btnOk && (expected ? !logo.inert && rect.top >= 0 && opacity >= 0.99 : logo.inert && rect.top >= 0 && getComputedStyle(logo).visibility === 'hidden' && opacity <= 0.01);
   }, visible, {timeout: 2500});
 }
 
@@ -245,6 +245,46 @@ async function settledVisibility(page, visible) {
       assert.ok(Math.abs(rest[0] - rest[1]) <= .5, `At rest the bar fits exactly behind the button: ${rest}`);
       assert.equal(await page.locator('.sticky-buy').evaluate(bar => getComputedStyle(bar).opacity), '0', 'The bar is gone once the button is back in the centre');
     });
+    // iPhone Safari paints a solid strip behind the clock once a fixed panel slides through the top edge.
+    for (const [route, width] of [['/concert.html', 390], ['/en/concerts/vivre-aimer-rever-22112026.html', 820], ['/concerts.html', 390]])
+      await test(`Top panels fade in place and never cross the top edge: ${route} at ${width}px (owner, 26.12.2026)`, async page => {
+        await page.setViewportSize({width, height: 844});
+        await page.goto(BASE + route, {waitUntil: 'load'});
+        const look = () => page.evaluate(() => Object.fromEntries(['.hdr>.logo', '.subnav'].map(s => {
+          const el = document.querySelector(s), c = el && getComputedStyle(el);
+          return [s === '.subnav' ? 'subnav' : 'logo', el && {top: el.getBoundingClientRect().top, seen: c.visibility === 'visible' && Number(c.opacity) > .01}];
+        })));
+        const jump = async y => {
+          await page.evaluate(top => window.scrollTo({top, behavior: 'instant'}), y);
+          const states = [];
+          for (let i = 0; i < 12; i++) { states.push(await look()); await page.waitForTimeout(40); }
+          await page.waitForTimeout(500);
+          return [...states, await look()];
+        };
+        const inside = (states, when) => states.forEach(s => ['logo', 'subnav'].forEach(k =>
+          assert.ok(!s[k] || s[k].top >= 0, `${when}: ${k} is at ${s[k]?.top}px`)));
+        const size = await page.evaluate(() => {
+          const main = document.querySelector('main'), nav = document.querySelector('.subnav');
+          return {end: main.getBoundingClientRect().bottom + scrollY, dock: nav ? nav.getBoundingClientRect().top + scrollY : 0};
+        });
+        await jump(Math.max(500, size.dock - 300));
+        const hiding = await jump(Math.max(900, size.dock + 400));
+        inside(hiding, 'logo leaves');
+        assert.equal(hiding.at(-1).logo.seen, false, 'The logo is gone');
+        if (!size.dock) return;
+        assert.equal(hiding.at(-1).subnav.seen, true, 'The submenu is docked');
+        for (const past of [40, 200]) {
+          await jump(size.end - 300);
+          const leaving = await jump(size.end + past);
+          inside(leaving, `submenu leaves, ${past}px past the content`);
+          assert.equal(leaving.at(-1).subnav.seen, false, 'The submenu is gone');
+          assert.equal(leaving.at(-1).logo.seen, true, 'The logo is back');
+        }
+        const back = await jump(size.end - 300);
+        inside(back, 'submenu returns');
+        assert.equal(back.at(-1).subnav.seen, true, 'The submenu is back');
+        assert.equal(back.at(-1).logo.seen, false, 'The logo gives way to it');
+      });
     await test('Reduced motion removes header hide/show transitions', async page => {
       await page.emulateMedia({reducedMotion: 'reduce'});
       await page.goto(BASE + '/concerts.html');
