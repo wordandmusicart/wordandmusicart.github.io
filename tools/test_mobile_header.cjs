@@ -178,6 +178,29 @@ async function settledVisibility(page, visible) {
       assert.equal(afterScroll.hidden, false, 'Logo stays visible at scrollY=120 before hide threshold');
       assert.ok(afterScroll.pillOpacity >= 0.99, 'Scrolled inner page logo smoothly fades in glass pill');
     });
+    await test('The logo pill fades gently with its snow, never in a jump (owner, 26.12.2026)', async page => {
+      await page.clock.install({time: new Date('2026-12-26T12:00:00Z')});
+      await page.goto(BASE + '/concerts.html', {waitUntil: 'load'});
+      await page.clock.runFor(3000);
+      // Freeze the running fades at a chosen moment and read what is on screen then.
+      const at = (y, moment) => page.evaluate(async ([y, moment]) => {
+        const logo = document.querySelector('.hdr > .logo'), cap = logo.querySelector('.snow-cap');
+        const scrolled = new Promise(resolve => new MutationObserver(resolve).observe(document.querySelector('.hdr'), {attributes: true}));
+        window.scrollTo({top: y, behavior: 'instant'});
+        await scrolled;
+        const fades = logo.getAnimations({subtree: true}).filter(a => a.transitionProperty === 'opacity');
+        fades.forEach(a => { a.pause(); a.currentTime = moment; });
+        const state = {pill: Number(getComputedStyle(logo, '::before').opacity), snow: Number(getComputedStyle(cap).opacity)};
+        fades.forEach(a => a.finish());
+        return state;
+      }, [y, moment]);
+      const away = await (async () => { const run = at(120, 60); await page.clock.runFor(100); return run; })();
+      assert.ok(away.pill <= .4, `60ms after leaving the top the pill is still faint: ${away.pill}`);
+      assert.ok(Math.abs(away.pill - away.snow) <= .05, `snow appears with the pill: ${JSON.stringify(away)}`);
+      const back = await (async () => { const run = at(0, 100); await page.clock.runFor(100); return run; })();
+      assert.ok(back.pill >= .8, `100ms after returning to the top the pill is still there: ${back.pill}`);
+      assert.ok(Math.abs(back.pill - back.snow) <= .05, `snow leaves with the pill: ${JSON.stringify(back)}`);
+    });
     await test('Reduced motion removes header hide/show transitions', async page => {
       await page.emulateMedia({reducedMotion: 'reduce'});
       await page.goto(BASE + '/concerts.html');

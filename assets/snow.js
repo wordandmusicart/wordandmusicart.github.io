@@ -1,6 +1,7 @@
 /* Winter snow (December and January): dots float down behind the content, crumble
    into grains and pile up in drifts on the top edges of the header, pictures
-   and buttons. The pointer or a finger sweeps the drifts away.
+   and buttons. The pointer or a finger sweeps the drifts away; on phones a
+   panel that gives way to another shakes its snow off.
    Rules: docs/design-system.md §8. */
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -13,6 +14,7 @@
   const STACK = 28;        // most grains in a column, swept heaps included
   const BROOM = {mouse:13, touch:20}; // half-width of the sweep, px
   const DUST = 520;        // most grains in the air at once
+  const SHAKE = 350;       // how long a panel sheds its snow, ms
   const FLOATING = '.hdr.wrap,.hdr>.logo,.subnav,.menu-btn';
   const RESTING = ['.next-banner', '.card .pic', '.tile .ph', '.tile .vid', '.poster', '.pt', '.arow .th', '.vmain .pic',
     '.frag-thumb', '.performer-portrait', '.artist-portrait', '.artist-author-photo', '.btn', '.btn-o']
@@ -23,10 +25,11 @@
   const surfaces = new Map();
   const near = new Set();
   const restless = new Set();
+  const shaken = new Map();
   const bands = [];
   let flakes = [], width = 0, height = 0, ratio = 1, ticks = 0, fall = 0, nap = 0, shown = 0;
   let loose = [], frame = 0, last = 0;
-  let sky, air, layer, observer, themes;
+  let sky, air, layer, observer, themes, panels;
 
   const make = (tag, name) => {
     const el = document.createElement(tag);
@@ -210,9 +213,33 @@
       restless.delete(surface);
     }
   };
+  /* A panel that leaves sheds its snow from random places, a little every frame. */
+  const shed = now => {
+    for (const [surface, until] of shaken) {
+      const {heights, count, el} = surface;
+      surface.box = el.getBoundingClientRect();
+      const left = Math.max(1, Math.ceil((until - now) / 16));
+      for (let i = 0; i < count; i++) {
+        if (!heights[i] || Math.random() > 1.6 / left) continue;
+        const grains = left > 1 ? Math.ceil(heights[i] * (.4 + Math.random() * .6)) : heights[i];
+        if (Math.random() < .5) toss(surface, i, (Math.random() - .5) * 90, -30 + Math.random() * 60, true);
+        heights[i] -= grains;
+        stir(surface, i);
+      }
+      if (left === 1) shaken.delete(surface);
+    }
+  };
+  const shake = el => {
+    const surface = surfaces.get(el);
+    if (!surface?.ready || !near.has(surface)) return;
+    surface.bare = true;
+    shaken.set(surface, performance.now() + SHAKE);
+    wake();
+  };
   const flow = now => {
     const time = Math.min(.034, Math.max(.001, (now - last) / 1000));
     last = now;
+    shed(now);
     loose = loose.filter(grain => {
       const from = grain.y;
       grain.vy = Math.min(420, grain.vy + 760 * time);
@@ -238,7 +265,7 @@
         air.context.fillRect(x - 1, y - 1, 2, 2);
       }
     }
-    frame = loose.length || restless.size ? requestAnimationFrame(flow) : 0;
+    frame = loose.length || restless.size || shaken.size ? requestAnimationFrame(flow) : 0;
   };
   const wake = () => {
     if (frame) return;
@@ -291,9 +318,11 @@
   const lift = () => { trail = null; };
 
   const place = (surface, box, origin) => {
-    const {canvas, el} = surface;
-    const left = (surface.floating ? -el.clientLeft : box.left - origin.left) + surface.inset;
-    const top = (surface.floating ? -el.clientTop : box.top - origin.top) - STACK * GRAIN;
+    const {canvas, el, perch} = surface;
+    if (perch) origin = perch.getBoundingClientRect();
+    const inside = surface.floating && !perch;
+    const left = (inside ? -el.clientLeft : box.left - origin.left) + surface.inset;
+    const top = (inside ? -el.clientTop : box.top - origin.top) - STACK * GRAIN;
     const at = `translate(${left}px,${top}px)`;
     if (surface.at !== at) canvas.style.transform = surface.at = at;
     if (!surface.floating) return;
@@ -323,6 +352,8 @@
       const box = surface.box = surface.el.getBoundingClientRect();
       surface.ready = usable(surface, box);
       surface.canvas.hidden = !surface.ready;
+      // A shaken panel comes back with a fresh dusting, laid while it is out of sight.
+      if (surface.bare && !shaken.has(surface) && (!surface.ready || box.bottom <= 0 || box.top >= height)) surface.bare = surface.width = 0;
       if (!surface.ready) continue;
       if (Math.abs((surface.width || 0) - box.width) > 1) shape(surface, box);
       place(surface, box, origin);
@@ -345,7 +376,7 @@
 
   const collect = () => {
     for (const [el, surface] of surfaces) if (!el.isConnected) {
-      surface.canvas.remove(); observer.unobserve(el); near.delete(surface); restless.delete(surface); surfaces.delete(el);
+      surface.canvas.remove(); surface.perch?.remove(); shaken.delete(surface); observer.unobserve(el); near.delete(surface); restless.delete(surface); surfaces.delete(el);
     }
     for (const el of document.querySelectorAll(FLOATING + ',' + RESTING)) {
       if (surfaces.has(el)) continue;
@@ -353,7 +384,9 @@
       // The phone ticket bar shares one panel with the menu button.
       if (el.matches('.menu-btn') && document.querySelector('.sticky-buy')) continue;
       surface.canvas.hidden = true;
-      (surface.floating ? el : layer).append(surface.canvas);
+      // On phones the submenu scrolls sideways and would clip its snow: a perch that sticks with it carries the drift.
+      if (el.matches('.subnav')) el.before(surface.perch = make('div', 'snow-perch'));
+      (surface.perch || (surface.floating ? el : layer)).append(surface.canvas);
       surfaces.set(el, surface);
       observer.observe(el);
     }
@@ -409,13 +442,15 @@
     removeEventListener('touchend', lift);
     observer?.disconnect();
     themes?.disconnect();
+    panels?.disconnect();
     removeEventListener('resize', resize);
     removeEventListener('scroll', follow, true);
     system.removeEventListener('change', recolour);
-    document.querySelectorAll('.snow-sky,.snow-air,.snow-cap,.snow-caps,.snow-band').forEach(el => el.remove());
+    document.querySelectorAll('.snow-sky,.snow-air,.snow-cap,.snow-caps,.snow-band,.snow-perch').forEach(el => el.remove());
   };
   const follow = () => { measure(); paintSky(); };
   const system = matchMedia('(prefers-color-scheme: dark)');
+  const phone = matchMedia('(max-width:1100px)');
   const start = () => {
     if (reduced.matches) return;
     sky = make('canvas', 'snow-sky');
@@ -440,6 +475,19 @@
     }, {rootMargin:'120px'});
     themes = new MutationObserver(recolour);
     themes.observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+    const header = document.querySelector('.hdr'), logo = header?.querySelector(':scope>.logo'), subnav = document.querySelector('.subnav');
+    const panel = () => ({away:header.classList.contains('is-hidden'), pill:header.classList.contains('is-scrolled')});
+    if (header) {
+      let was = panel();
+      panels = new MutationObserver(() => {
+        const is = panel(), before = was;
+        was = is;
+        if (!phone.matches) return;
+        if (before.pill && !before.away && (is.away || !is.pill)) shake(logo);
+        if (before.away && !is.away) shake(subnav);
+      });
+      panels.observe(header, {attributes:true, attributeFilter:['class']});
+    }
     system.addEventListener('change', recolour);
     addEventListener('resize', resize);
     addEventListener('pointermove', point, {passive:true});

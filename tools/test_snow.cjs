@@ -42,7 +42,7 @@ async function open(browser, path, width, height, time, options={}) {
 (async () => {
  for (const file of pages('.')) {
   const html = readFileSync(join(ROOT, file), 'utf8');
-  assert.equal((html.match(/<script src="\/assets\/snow\.js\?v=3" defer><\/script>/g) || []).length, 1, file+': loads snow.js once');
+  assert.equal((html.match(/<script src="\/assets\/snow\.js\?v=4" defer><\/script>/g) || []).length, 1, file+': loads snow.js once');
  }
  const browser = await (process.env.BROWSER === 'webkit' ? webkit : chromium).launch();
  try {
@@ -100,6 +100,37 @@ async function open(browser, path, width, height, time, options={}) {
    assert.deepEqual(errors, [], name+': no page errors');
    await context.close();
   }
+  // On phones the panels change places on a concert page: the one that leaves shakes its snow off (owner, 26.12.2026).
+  {
+   const {page, context, errors} = await open(browser, '/concert.html', 390, 844, WINTER, {hasTouch:true});
+   const state = () => page.evaluate(() => {
+    const ink = canvas => canvas && !canvas.hidden ? canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.filter((v,i) => i%4 === 3 && v).length : 0;
+    const subnav = document.querySelector('.subnav'), box = subnav.getBoundingClientRect();
+    const cap = [...document.querySelectorAll('.snow-cap')].filter(el => !el.closest('.hdr')).find(el => { const r = el.getBoundingClientRect(); return r.width > 0 && Math.abs(r.left-box.left) < 3 && Math.abs(r.width-box.width) < 3 && r.top < box.top && r.bottom >= box.top-1 && r.bottom < box.bottom+1; });
+    return {logo:ink(document.querySelector('.hdr>.logo>.snow-cap')), subnav:ink(cap), clipped:!!cap && subnav.contains(cap) && getComputedStyle(subnav).overflowY !== 'visible',
+     flying:!!document.querySelector('.snow-air:not([hidden])'), hidden:document.querySelector('.hdr').classList.contains('is-hidden')};
+   });
+   const go = async (y, time) => { await page.evaluate(top => scrollTo({top,behavior:'instant'}), y); await page.clock.runFor(time); };
+   const dock = await page.evaluate(() => document.querySelector('.subnav').getBoundingClientRect().top + scrollY);
+   await go(dock-400, 8000);
+   const before = await state();
+   assert.ok(before.logo > 100 && !before.hidden, `the logo panel carries snow: ${JSON.stringify(before)}`);
+   await go(dock+200, 300);
+   const leaving = await state();
+   assert.ok(leaving.hidden && leaving.flying, `the leaving logo panel shakes its snow into the air: ${JSON.stringify(leaving)}`);
+   assert.ok(leaving.logo < before.logo*.8, `the snow comes off the logo panel: ${before.logo} -> ${leaving.logo}`);
+   await go(dock+200, 9000);
+   const docked = await state();
+   assert.ok(docked.subnav > 100 && !docked.clipped, `the docked submenu carries visible snow: ${JSON.stringify(docked)}`);
+   await go(dock-150, 700);
+   const back = await state();
+   assert.ok(!back.hidden && back.flying && back.subnav < docked.subnav*.35, `the undocked submenu shakes its snow off: ${docked.subnav} -> ${JSON.stringify(back)}`);
+   assert.ok(back.logo > 0, 'the logo panel returns with fresh snow');
+   await page.clock.runFor(4000);
+   assert.equal((await state()).flying, false, 'the shaken snow comes to rest');
+   assert.deepEqual(errors, [], 'panels: no page errors');
+   await context.close();
+  }
   for (const colorScheme of ['light','dark']) {
    const {page, context} = await open(browser, '/', 1440, 900, WINTER, {colorScheme});
    await page.evaluate(() => document.querySelector('.about').scrollIntoView({behavior:'instant'}));
@@ -108,10 +139,15 @@ async function open(browser, path, width, height, time, options={}) {
    assert.equal(snow, text, colorScheme+': header snow stays visible over the inverted section');
    await context.close();
   }
-  for (const [name,time,options] of [['summer',SUMMER,{}],['reduced motion',WINTER,{reducedMotion:'reduce'}]]) {
+  for (const [name,time,options] of [['summer',SUMMER,{}],['1 February',new Date('2027-02-01T06:00:00Z'),{}],['30 November',new Date('2027-11-30T12:00:00Z'),{}],['reduced motion',WINTER,{reducedMotion:'reduce'}]]) {
    const {page, context} = await open(browser, '/', 1440, 900, time, options);
    await page.clock.runFor(5000);
    assert.equal(await page.locator('.snow-sky,.snow-air,.snow-cap,.snow-caps').count(), 0, name+': no snow');
+   await context.close();
+  }
+  for (const [name,time] of [['31 January','2027-01-31T18:00:00Z'],['1 December','2027-12-01T12:00:00Z']]) {
+   const {page, context} = await open(browser, '/', 390, 844, new Date(time));
+   assert.ok((await page.evaluate(inked)).sky > 0, name+': it snows');
    await context.close();
   }
   const {page, context} = await open(browser, '/', 1440, 900, WINTER);
