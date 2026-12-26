@@ -44,7 +44,7 @@ async function open(browser, path, width, height, time, {seed, ...options}={}) {
 (async () => {
  for (const file of pages('.')) {
   const html = readFileSync(join(ROOT, file), 'utf8');
-  assert.equal((html.match(/<script src="\/assets\/snow\.js\?v=6" defer><\/script>/g) || []).length, 1, file+': loads snow.js once');
+  assert.equal((html.match(/<script src="\/assets\/snow\.js\?v=7" defer><\/script>/g) || []).length, 1, file+': loads snow.js once');
  }
  const browser = await (process.env.BROWSER === 'webkit' ? webkit : chromium).launch();
  try {
@@ -73,6 +73,14 @@ async function open(browser, path, width, height, time, {seed, ...options}={}) {
     getComputedStyle(el).pointerEvents === 'none' && !!el.closest('[aria-hidden="true"]')));
    assert.ok(decor.length && decor.every(Boolean), label+': snow is decorative and never takes a click');
    assert.deepEqual(errors, [], label+': no page errors');
+   await context.close();
+  }
+  // The home logo has no panel at any size, so nothing settles above it, scrolled or not.
+  for (const [width,height] of [[951,620],[951,900],[844,390],[390,844]]) {
+   const {page, context} = await open(browser, '/', width, height, WINTER);
+   await page.evaluate(() => { document.querySelector('#about').scrollIntoView({behavior:'instant'}); });
+   await page.clock.runFor(20000);
+   assert.equal(await page.evaluate(() => { const cap = document.querySelector('.hdr>.logo>.snow-cap'); return !cap || cap.hidden; }), true, `home ${width}x${height}: no snow above the bare logo`);
    await context.close();
   }
   // The pointer and a finger sweep the snow off; it then falls again.

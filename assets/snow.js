@@ -355,7 +355,7 @@
     // The header is a panel on desktop and its logo is one on phones, each only while its background shows.
     if (surface.el.matches('.hdr>.logo')) {
       const panel = getComputedStyle(surface.el, '::before');
-      return panel.content !== 'none' && +panel.opacity > 0;
+      return panel.content !== 'none' && panel.display !== 'none' && +panel.opacity > 0; // the home page switches the panel off
     }
     return !surface.el.matches('.hdr') || !clear(surface.el);
   };
