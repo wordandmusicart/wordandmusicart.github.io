@@ -166,7 +166,7 @@ section{scroll-margin-top:90px}
 .c-hero figure{grid-column:8/span 5;margin:0}
 .c-hero figcaption{display:flex;justify-content:space-between;margin-top:12px;font-size:12px;color:var(--ink3)}
 .subnav{position:sticky;top:100px;z-index:10;display:flex;align-items:center;justify-content:space-between;width:calc(100% - 64px);max-width:1120px;height:52px;margin-inline:auto;padding-inline:24px;border:1px solid var(--floating-border);border-radius:999px;background:var(--paper);transition:top 700ms cubic-bezier(.4,0,.2,1)}
-body:has(.hdr.is-hidden) .subnav{top:24px}
+body:has(.hdr.is-hidden) :is(.subnav,.snow-perch){top:24px}
 /* Past concerts: links only — a compact pill centred on the page, kept off the seam with the artists band. */
 .subnav:not(:has(.r)){width:fit-content;max-width:calc(100% - 32px)}
 .subnav:not(:has(.r)):has(+ .artists){margin-bottom:88px}
@@ -180,7 +180,7 @@ body:has(.hdr.is-hidden) .subnav{top:24px}
 .subnav .btn{min-height:40px;padding:0 18px;font-size:14px}
 .subnav ~ section[id]{scroll-margin-top:168px}
 body:has(.hdr.is-hidden) .subnav ~ section[id]{scroll-margin-top:92px}
-@media (max-width:1100px){.subnav{top:16px;width:calc(100% - 32px);padding-inline:16px}.subnav ~ section[id]{scroll-margin-top:84px}}
+@media (max-width:1100px){.snow-perch{top:16px}.subnav{top:16px;width:calc(100% - 32px);padding-inline:16px}.subnav ~ section[id]{scroll-margin-top:84px}}
 @media (prefers-reduced-motion:reduce){.subnav,.subnav .links a::after{transition:none}}
 .split{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
 .split .lab{grid-column:span 3}
@@ -419,8 +419,11 @@ body{padding-top:112px}
  .hdr.wrap{top:calc(12px + env(safe-area-inset-top,0px));left:0;right:0;width:100%;max-width:none;height:52px;padding:0 32px;gap:0;border-radius:0;border:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;justify-content:center;pointer-events:none;transition:none}
  .hdr::before{display:none}
  .hdr>.logo{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;width:100%;max-width:1120px;height:52px;padding:0 28px;border-radius:999px;background:transparent;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:auto;transform:translate3d(0,0,0);transition:transform 700ms cubic-bezier(.4,0,.2,1),opacity 700ms cubic-bezier(.4,0,.2,1);will-change:transform,opacity}
- .hdr>.logo::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--floating-bg);border:1px solid var(--floating-border);box-shadow:var(--floating-shadow);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);opacity:0;pointer-events:none;transition:opacity var(--hover) var(--ease)}
- .hdr.is-scrolled>.logo::before{opacity:1}
+ .hdr>.logo::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--floating-bg);border:1px solid var(--floating-border);box-shadow:var(--floating-shadow);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);opacity:0;pointer-events:none}
+ /* The panel and its snow fade as one: in at hover speed, out as slowly as the header moves. */
+ .hdr>.logo::before,.hdr>.logo>.snow-cap{opacity:0;transition:opacity var(--zoom) cubic-bezier(.4,0,.2,1)}
+ .hdr.is-scrolled>.logo::before,.hdr.is-scrolled>.logo>.snow-cap{opacity:1;transition-duration:var(--hover)}
+ .hdr>.logo>.snow-cap[hidden]{display:block;visibility:hidden} /* display:none would skip the fade */
  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.hdr>.logo::before{background:var(--paper)}}
  .hdr .logo img{height:22px}
  .hdr.is-hidden{transform:none;opacity:1;pointer-events:none}
@@ -550,7 +553,7 @@ body{padding-top:112px}
 /* ВАЖЛИВО: кнопка «Квитки» тимчасово прихована після завершення події (немає активних продажів); важливий код, не видаляти! */
 /* .hdr .btn-acc,.hdr nav>.mobile-ticket{display:none !important} */
 
-@media (prefers-reduced-motion:reduce){.hdr.wrap,.hdr::before,.hdr>.logo,.hdr>.logo::before,.hdr.is-hidden,.sticky-buy,.menu-btn{transition:none}.menu-btn .line,.menu-btn .lbl,.nav-backdrop,.hdr nav,.hdr nav>a,.hdr nav .mobile-lang,.hdr nav>.mobile-ticket{transition:none !important;transform:none !important}}
+@media (prefers-reduced-motion:reduce){.hdr.wrap,.hdr::before,.hdr>.logo,.hdr>.logo::before,.hdr>.logo>.snow-cap,.hdr.is-hidden,.sticky-buy,.menu-btn{transition:none}.menu-btn .line,.menu-btn .lbl,.nav-backdrop,.hdr nav,.hdr nav>a,.hdr nav .mobile-lang,.hdr nav>.mobile-ticket{transition:none !important;transform:none !important}}
 
 /* Auto / light / dark: the same quiet icon controls as rusanivsky.com. */
 .ftr nav{align-items:center;gap:20px}
@@ -625,6 +628,7 @@ html.splash-fly .splash-logo{animation:none}
 main:has(>.snow-caps){position:relative}
 .snow-caps{position:absolute;top:0;left:0;width:0;height:0;pointer-events:none}
 .snow-cap{position:absolute;top:0;left:0;max-width:none;color:var(--ink);image-rendering:pixelated}
+.snow-perch{position:sticky;top:100px;z-index:10;height:52px;margin-bottom:-52px;pointer-events:none;transition:top 700ms cubic-bezier(.4,0,.2,1)}
 .snow-air{position:fixed;top:0;left:0;z-index:45}
 .snow-cap[hidden],.snow-air[hidden],html.menu-open .snow-cap{display:none}
-@media print{.snow-sky,.snow-air,.snow-caps,.snow-cap{display:none}}
+@media print{.snow-sky,.snow-air,.snow-caps,.snow-perch,.snow-cap{display:none}}
