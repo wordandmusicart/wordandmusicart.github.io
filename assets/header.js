@@ -12,6 +12,8 @@
   const pinned = () => document.body.classList.contains('home') && (!mobile.matches || innerHeight >= 500);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const subnav = document.querySelector('.subnav');
+  // The section after <main>: where it reaches the docked submenu, the submenu fades out in place.
+  const afterMain = subnav?.closest('main')?.nextElementSibling;
   const stickyBuy = document.querySelector('.sticky-buy');
   const heroCta = document.querySelector('.c-hero .c-cta');
   const sections = subnav ? [...subnav.querySelectorAll('.links a[href^="#"]')]
@@ -26,6 +28,7 @@
   let backdrop = null;
   let wasSubnavPinned = false;
   let lastHeaderVisible = null;
+  let lastSubnavAway = false;
   let lastHeaderScrolled = null;
   let lastStickyVisible = null;
   let lastLogoInverted = null;
@@ -74,12 +77,22 @@
     currentSectionLink = state.current;
     if (state.scrollDelta) subnav.scrollBy({ left: state.scrollDelta, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
   }
-  function updateSubnav() { applySubnavState(readSubnavState()); }
+  function updateSubnav() { applySubnavAway(readSubnavAway()); applySubnavState(readSubnavState()); }
 
   function subnavPinnedAtTop(rect) {
-    if (!subnav || !mobile.matches) return false;
+    if (!subnav || !mobile.matches || readSubnavAway()) return false;
     const r = rect || subnav.getBoundingClientRect();
     return r.bottom > 0 && r.top <= 80;
+  }
+
+  function readSubnavAway() {
+    return Boolean(afterMain) && mobile.matches && afterMain.getBoundingClientRect().top <= 84;
+  }
+  function applySubnavAway(away) {
+    if (!subnav || away === lastSubnavAway) return;
+    lastSubnavAway = away;
+    subnav.classList.toggle('is-away', away);
+    subnav.inert = away;
   }
 
   function updateHeaderScrolled(y) {
@@ -157,6 +170,7 @@
     // Batch all DOM reads before any DOM writes to avoid layout thrashing during scroll.
     const y = Math.min(Math.max(0, window.scrollY), Math.max(0, document.documentElement.scrollHeight - innerHeight));
     const subnavRect = subnav && mobile.matches ? subnav.getBoundingClientRect() : null;
+    const subnavAway = readSubnavAway();
     const subnavState = readSubnavState();
     const stickyVisible = readStickyBuyVisible();
     const contrastState = readContrastState();
@@ -164,6 +178,7 @@
     const delta = y - lastY;
     const hideThreshold = mobile.matches ? 420 : 220;
     updateHeaderScrolled(y);
+    applySubnavAway(subnavAway);
     if (subnav && mobile.matches) {
       // On concert pages, hide and restore the logo at the exact same point where .subnav docks/undocks at the top.
       const subnavPinned = subnavPinnedAtTop(subnavRect);
@@ -231,7 +246,7 @@
   homeMain?.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
   window.addEventListener('pageshow', () => { lastY = Math.max(0, scrollY); updateHeaderScrolled(lastY); wasSubnavPinned = subnavPinnedAtTop(); showHeader(!wasSubnavPinned); updateSubnav(); updateStickyBuy(); updateLogoContrast(); });
   window.addEventListener('resize', () => { updateHeaderScrolled(Math.max(0, scrollY)); wasSubnavPinned = subnavPinnedAtTop(); if (wasSubnavPinned && !menuOpen) showHeader(false); else if (pinned()) showHeader(true); updateSubnav(); updateStickyBuy(); updateLogoContrast(); });
-  mobile.addEventListener('change', () => { lastHeaderVisible = null; lastLogoInverted = null; lastBtnInverted = null; setMenu(false); updateNavInert(); updateHeaderScrolled(Math.max(0, scrollY)); wasSubnavPinned = subnavPinnedAtTop(); if (wasSubnavPinned) showHeader(false); else if (pinned()) showHeader(true); updateLogoContrast(); });
+  mobile.addEventListener('change', () => { lastHeaderVisible = null; lastLogoInverted = null; lastBtnInverted = null; setMenu(false); updateNavInert(); updateHeaderScrolled(Math.max(0, scrollY)); wasSubnavPinned = subnavPinnedAtTop(); if (wasSubnavPinned) showHeader(false); else if (pinned()) showHeader(true); updateSubnav(); updateLogoContrast(); });
   updateHeaderScrolled(lastY);
   wasSubnavPinned = subnavPinnedAtTop();
   showHeader(!wasSubnavPinned);
