@@ -201,6 +201,50 @@ async function settledVisibility(page, visible) {
       assert.ok(back.pill >= .8, `100ms after returning to the top the pill is still there: ${back.pill}`);
       assert.ok(Math.abs(back.pill - back.snow) <= .05, `snow leaves with the pill: ${JSON.stringify(back)}`);
     });
+    for (const width of [340, 390, 820]) await test(`The menu button and the ticket bar move as one pill at ${width}px (owner, 26.12.2026)`, async page => {
+      await page.setViewportSize({width, height: 844});
+      await page.goto(BASE + '/concert.html', {waitUntil: 'load'});
+      const edge = await page.evaluate(() => document.querySelector('.c-hero .c-cta').getBoundingClientRect().bottom + scrollY);
+      await settleScroll(page, Math.round(edge) - 120);
+      // Two separately fixed boxes drift apart in iPhone Safari while its address bar moves: one fixed box carries both.
+      const dock = await page.evaluate(() => {
+        const [button, bar] = ['.menu-btn', '.sticky-buy'].map(s => document.querySelector(s));
+        return {shared: button.offsetParent === bar.offsetParent && getComputedStyle(button.offsetParent || document.body).position,
+          button: getComputedStyle(button).position, bar: getComputedStyle(bar).position};
+      });
+      assert.deepEqual(dock, {shared: 'fixed', button: 'absolute', bar: 'absolute'}, 'One fixed box carries both parts');
+      // Stop the change at any moment, as a stalled page does: the two parts must still share one outline.
+      const frozen = (y, moments) => page.evaluate(async ([y, moments]) => {
+        const button = document.querySelector('.menu-btn'), bar = document.querySelector('.sticky-buy');
+        const changed = new Promise(resolve => new MutationObserver(resolve).observe(bar, {attributes: true, attributeFilter: ['class']}));
+        window.scrollTo({top: y, behavior: 'instant'});
+        await changed;
+        const moves = [...button.getAnimations(), ...bar.getAnimations()];
+        moves.forEach(a => a.pause());
+        const states = moments.map(moment => {
+          moves.forEach(a => { a.currentTime = moment; });
+          const b = button.getBoundingClientRect(), t = bar.getBoundingClientRect();
+          return {moment, left: t.left - b.left, top: t.top - b.top, bottom: t.bottom - b.bottom, over: t.right - b.right,
+            grown: t.width / Math.min(innerWidth - 32, 420), opacity: Number(getComputedStyle(bar).opacity)};
+        });
+        moves.forEach(a => a.finish());
+        return states;
+      }, [y, moments]);
+      for (const [name, y] of [['appearing', Math.round(edge) + 120], ['leaving', Math.round(edge) - 120]]) {
+        const states = await frozen(y, [10, 40, 80, 150, 250]);
+        assert.ok(states.some(s => s.grown > .4 && s.grown < .98), `${name}: the change is gradual: ${JSON.stringify(states)}`);
+        for (const s of states) {
+          for (const side of ['left', 'top', 'bottom']) assert.ok(Math.abs(s[side]) <= 1, `${name}, ${s.moment}ms: ${side} edges are apart: ${JSON.stringify(s)}`);
+          assert.ok(s.over >= -1, `${name}, ${s.moment}ms: the bar never ends inside the button`);
+          assert.equal(s.opacity, 1, `${name}, ${s.moment}ms: the bar is never see-through`);
+        }
+      }
+      assert.deepEqual(await page.locator('.sticky-buy .btn').evaluate(b => [getComputedStyle(b).fontSize, getComputedStyle(b.querySelector('.ar')).display]),
+        [width <= 360 ? '13px' : '14px', 'block'], 'The header button styles do not reach the ticket label');
+      const rest = await page.evaluate(() => ['.menu-btn', '.sticky-buy'].map(s => document.querySelector(s).getBoundingClientRect().width));
+      assert.ok(Math.abs(rest[0] - rest[1]) <= .5, `At rest the bar fits exactly behind the button: ${rest}`);
+      assert.equal(await page.locator('.sticky-buy').evaluate(bar => getComputedStyle(bar).opacity), '0', 'The bar is gone once the button is back in the centre');
+    });
     await test('Reduced motion removes header hide/show transitions', async page => {
       await page.emulateMedia({reducedMotion: 'reduce'});
       await page.goto(BASE + '/concerts.html');
