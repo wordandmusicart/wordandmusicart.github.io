@@ -125,6 +125,26 @@
     }
   ];
 
+  // A concert that has just gone to the archive (concert-rollover.js) joins the pool from its home card.
+  var past = document.documentElement.classList.contains('concert-past') && document.querySelector('.hero aside');
+  var tag = document.querySelector('script[data-concert]');
+  if (past && past.querySelector('.next-banner source')) {
+    var name = past.querySelector('.next-date .t').textContent;
+    var time = past.querySelector('.announcement-news').textContent.match(/\d{1,2}:\d{2}(?:–\d{1,2}:\d{2})?/);
+    var banner = past.querySelector('.next-banner img');
+    concerts.unshift({
+      slug: tag.dataset.concert.split('/').pop().replace('.html', ''),
+      title: name,
+      meta: tag.dataset.start.slice(0, 10).split('-').reverse().join('.') + (time ? ' · ' + time[0] : ''),
+      aria: isEn ? 'Open concert “' + name + '”' : 'Відкрити концерт «' + name + '»',
+      picture: {
+        light: past.querySelector('.next-banner source').getAttribute('srcset'),
+        dark: banner.getAttribute('srcset'),
+        src: banner.getAttribute('src')
+      }
+    });
+  }
+
   // Fisher-Yates shuffle
   var pool = concerts.slice();
   for (var i = pool.length - 1; i > 0; i--) {

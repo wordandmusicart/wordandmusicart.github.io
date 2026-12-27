@@ -64,6 +64,8 @@ jobs:
           npx playwright install chromium
           python3 -m http.server 4175 >/tmp/site-server.log 2>&1 &
           export PLAYWRIGHT_MODULE=playwright
+          SITE_URL=http://127.0.0.1:4175 node tools/test_concert_rollover.cjs
+          export NODE_OPTIONS="--require $PWD/tools/freeze_clock.cjs"
           node tools/test_theme_controls.cjs
           node tools/test_mobile_header.cjs
           node tools/test_page_motion.cjs
