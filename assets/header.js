@@ -86,7 +86,9 @@
   }
 
   function readSubnavAway() {
-    return Boolean(afterMain) && mobile.matches && afterMain.getBoundingClientRect().top <= 84;
+    if (!afterMain || !mobile.matches) return false;
+    // On a tall screen the page can end before that section reaches the submenu, so the end of the page counts too.
+    return afterMain.getBoundingClientRect().top <= 84 || document.documentElement.scrollHeight - innerHeight - window.scrollY <= 40;
   }
   function applySubnavAway(away) {
     if (!subnav || away === lastSubnavAway) return;
