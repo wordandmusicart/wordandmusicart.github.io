@@ -44,7 +44,7 @@ async function open(browser, path, width, height, time, {seed, ...options}={}) {
 (async () => {
  for (const file of pages('.')) {
   const html = readFileSync(join(ROOT, file), 'utf8');
-  assert.equal((html.match(/<script src="\/assets\/snow\.js\?v=7" defer><\/script>/g) || []).length, 1, file+': loads snow.js once');
+  assert.equal((html.match(/<script src="\/assets\/snow\.js\?v=8" defer><\/script>/g) || []).length, 1, file+': loads snow.js once');
  }
  const browser = await (process.env.BROWSER === 'webkit' ? webkit : chromium).launch();
  try {
@@ -197,6 +197,21 @@ async function open(browser, path, width, height, time, {seed, ...options}={}) {
    await page.clock.runFor(1000);
    const [snow,text] = await page.evaluate(() => [getComputedStyle(document.querySelector('.hdr>.snow-cap')).color, getComputedStyle(document.querySelector('.about')).color]);
    assert.equal(snow, text, colorScheme+': header snow stays visible over the inverted section');
+   await context.close();
+  }
+  { // Folding a phone moves the page: no drift may stay where its picture used to be (owner, 27.12.2026).
+   const {page, context} = await open(browser, '/', 669, 819, WINTER);
+   const visit = async selector => { await page.evaluate(s => document.querySelector(s).scrollIntoView({behavior:'instant'}), selector); await page.clock.runFor(500); await page.waitForTimeout(150); };
+   for (const scene of ['.home-archive','.home-media','.home-locations','.home-contact']) await visit(scene);
+   await page.setViewportSize({width:382, height:580});
+   await page.clock.runFor(500);
+   await visit('.home-contact');
+   const drifts = await page.evaluate(() => {
+    const edges = [...document.querySelectorAll('main :is(.btn,.btn-o,.pic,.ph,.vid)')].map(el => el.getBoundingClientRect().top);
+    return [...document.querySelectorAll('.snow-caps .snow-cap')].filter(el => !el.hidden).map(el => el.getBoundingClientRect())
+     .filter(box => box.bottom > 0 && box.top < innerHeight).map(box => edges.some(top => Math.abs(top-box.top-28) < 2));
+   });
+   assert.ok(drifts.length >= 2 && drifts.every(Boolean), 'folded phone: every drift lies on an edge: '+drifts);
    await context.close();
   }
   for (const [name,time,options] of [['summer',SUMMER,{}],['1 February',new Date('2027-02-01T06:00:00Z'),{}],['30 November',new Date('2027-11-30T12:00:00Z'),{}],['reduced motion',WINTER,{reducedMotion:'reduce'}]]) {

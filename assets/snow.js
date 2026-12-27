@@ -485,7 +485,10 @@
     observer = new IntersectionObserver(entries => {
       for (const {target, isIntersecting} of entries) {
         const surface = surfaces.get(target);
-        if (surface) near[isIntersecting ? 'add' : 'delete'](surface);
+        if (!surface) continue;
+        near[isIntersecting ? 'add' : 'delete'](surface);
+        // Off the screen a drift is no longer placed: folding a phone would leave it lying across the text.
+        if (!isIntersecting) surface.canvas.hidden = true;
       }
     }, {rootMargin:'120px'});
     themes = new MutationObserver(recolour);
