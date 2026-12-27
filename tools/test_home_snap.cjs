@@ -235,6 +235,51 @@ const mainSnapType = page => page.evaluate(() => getComputedStyle(document.query
       }
     }, scheme);
   }
+  // Foldables in the mobile layout: Pixel Fold and Galaxy Z Fold unfolded, Duo unfolded upright, Duo folded.
+  for (const route of ['/', '/en/']) for (const vp of [{width: 841, height: 590}, {width: 829, height: 570}, {width: 749, height: 700}, {width: 701, height: 740}, {width: 669, height: 819}, {width: 386, height: 600}, {width: 382, height: 580}]) {
+    await test(`${route} foldable ${vp.width}x${vp.height} fits every slide and the menu`, vp, route, async page => {
+      const slides = '.hero > .main, .hero > aside, .home-scene:not(.hero)';
+      const count = await page.locator(slides).count();
+      assert.equal(count, 7);
+      for (let i = 0; i < count; i++) {
+        const hits = await page.evaluate(async ([sel, index]) => {
+          const main = document.querySelector('body.home > main');
+          const slide = document.querySelectorAll(sel)[index];
+          main.scrollTo({top: slide.getBoundingClientRect().top + main.scrollTop, behavior: 'instant'});
+          await new Promise(done => setTimeout(done, 350));
+          const b = document.querySelector('.menu-btn').getBoundingClientRect(), out = [];
+          for (const el of slide.querySelectorAll('a, button, h1, h2, p, .card .t, .meta, .venue-caption, footer > div')) {
+            const e = el.getBoundingClientRect();
+            if (!e.width || !e.height) continue;
+            const name = `${slide.id || slide.className} ${el.tagName}.${el.className} ${(el.textContent || '').trim().slice(0, 20)}`;
+            if (e.bottom > innerHeight || e.top < 0) out.push(`${name} leaves the screen`);
+            if (e.right > b.left && e.left < b.right && e.bottom > b.top - 4 && e.top < b.bottom) out.push(`${name} under menu`);
+          }
+          return out;
+        }, [slides, i]);
+        assert.deepEqual(hits, []);
+      }
+      await page.locator('.menu-btn').click();
+      await page.waitForTimeout(500);
+      const menu = await page.evaluate(() => {
+        const nav = document.getElementById('nav');
+        const last = [...nav.children].filter(e => e.getBoundingClientRect().height).pop();
+        return {over: nav.scrollHeight - nav.clientHeight, gap: document.querySelector('.menu-btn').getBoundingClientRect().top - last.getBoundingClientRect().bottom};
+      });
+      assert.ok(menu.over <= 1, `menu scrolls by ${menu.over}`);
+      assert.ok(menu.gap >= 4, `last menu row is ${menu.gap}px above the close button`);
+    });
+  }
+  for (const route of ['/concerts/stabat-mater.html', '/en/concerts/new-year-fantasy-27122026.html']) for (const vp of [{width: 841, height: 590}, {width: 669, height: 819}]) {
+    await test(`${route} foldable ${vp.width}x${vp.height} shows title, date and poster together`, vp, route, async page => {
+      const r = await page.evaluate(() => {
+        const box = sel => document.querySelector(sel).getBoundingClientRect();
+        return {h1: box('.c-hero h1'), date: box('.c-hero .facts .big'), poster: box('.c-hero figure img')};
+      });
+      assert.ok(r.h1.bottom < vp.height && r.date.bottom < vp.height, 'title and date are on the first screen');
+      assert.ok(r.poster.left >= r.h1.right - 1 && r.poster.bottom <= vp.height, 'the whole poster stands beside the title');
+    });
+  }
   await test('/ phone: Safari bars follow the inverted scene', {width: 382, height: 580}, '/', async page => {
     const canvas = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
     assert.equal(await canvas(), 'rgb(245, 245, 245)');
