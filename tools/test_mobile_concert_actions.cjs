@@ -89,6 +89,8 @@ async function scroll(page, fraction) {
             assert.equal(await sticky.evaluate(n => getComputedStyle(n).opacity), '0', 'Mobile sticky bar starts hidden while hero CTA is visible');
             await scroll(page, 0.5);
             assert.ok(await sticky.isVisible(), 'Mobile sticky ticket bar must be visible after scrolling past hero CTA');
+            // header.js shows the bar in the frame after the scroll event, which a busy CI machine can delay.
+            await page.waitForFunction(() => document.querySelector('.sticky-buy').classList.contains('is-visible'));
             assert.equal(await sticky.evaluate(n => getComputedStyle(n).opacity), '1');
             const barState = await page.evaluate(() => {
               const probe = document.createElement('i'); document.body.append(probe);
