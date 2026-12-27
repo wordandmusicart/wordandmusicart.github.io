@@ -75,6 +75,8 @@ section{scroll-margin-top:90px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mark-motion #wm_line_grad stop{stop-color:#f7f7f0}}
 :root[data-theme="dark"] .mark-motion #wm_line_grad stop{stop-color:#f7f7f0}
 .hero aside{grid-column:8/span 5}
+/* The current concert is over (concert-rollover.js): nothing to sell, no flash before the nodes go. */
+.concert-past :is(.hdr .btn-acc,.hero aside),.concert-page-past :is(.sticky-buy,.subnav .r,.crumbs .status,.c-cta a[href*="eventmate.app/"]){display:none!important}
 .next-head{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:14px;border-bottom:1px solid var(--ink)}
 .next-date{display:flex;gap:28px;align-items:first baseline;margin-top:28px}
 .next-date .d{font-size:72px;line-height:.9;letter-spacing:-.01em;flex-shrink:0}
