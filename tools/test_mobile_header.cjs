@@ -246,7 +246,7 @@ async function settledVisibility(page, visible) {
       assert.equal(await page.locator('.sticky-buy').evaluate(bar => getComputedStyle(bar).opacity), '0', 'The bar is gone once the button is back in the centre');
     });
     // iPhone Safari paints a solid strip behind the clock once a fixed panel slides through the top edge.
-    for (const [route, width] of [['/concert.html', 390], ['/en/concerts/vivre-aimer-rever-22112026.html', 820], ['/concerts.html', 390]])
+    for (const [route, width] of [['/concert.html', 390], ['/concert.html', 669], ['/en/concerts/vivre-aimer-rever-22112026.html', 820], ['/concerts.html', 390]])
       await test(`Top panels fade in place and never cross the top edge: ${route} at ${width}px (owner, 26.12.2026)`, async page => {
         await page.setViewportSize({width, height: 844});
         await page.goto(BASE + route, {waitUntil: 'load'});
