@@ -20,6 +20,9 @@
     });
     all('.facts .price-range').forEach(node => node.closest('.fact-summary').remove());
     all('.facts-ticketed').forEach(node => node.classList.remove('facts-ticketed'));
+    // The description in the past tense waits in the page until the concert is over.
+    const about = document.getElementById('past-about');
+    if (about) document.querySelector('#about .body').replaceChildren(about.content.cloneNode(true));
   }
 
   function moveListingCard() {

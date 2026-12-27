@@ -21,7 +21,7 @@ PROFILE = 'https://eventmate.app/users/share/wordmusic'
 SALE = re.compile(r'https://eventmate\.app/events/share/')
 BUTTON = re.compile(r'(<a class="btn btn-acc(?: mobile-ticket)?") href="[^"]*"(?: target="_blank" rel="noopener")?>')
 
-ROLLOVER_VERSION = 1
+ROLLOVER_VERSION = 2
 ROLLOVER = re.compile(r'<script src="/assets/concert-rollover\.js[^>]*></script>\n')
 THEME = re.compile(r'<script src="/assets/theme\.js\?v=\d+"></script>\n')
 SALES_END = re.compile(r'<meta name="ticket-sales-end" content="([^"]+)">')

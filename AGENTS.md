@@ -81,7 +81,9 @@ change pass; if a test encodes an old owner decision, ask.
   another moment put `<meta name="ticket-sales-end" content="…+02:00">` in
   `concert.html`, then run the tool. Remove that line for the next concert
   (the tool fails if it is left).
-  The past-tense text, photos and video still come with the static archiving.
+  The past-tense description is written in advance: `<template id="past-about">`
+  before `</body>` on the concert page and `concert.html`, UA and EN; it replaces
+  `#about` at that moment. Photos and video come with the static archiving.
   Browser tests run with `node -r ./tools/freeze_clock.cjs` (concert still on
   sale), except `test_concert_rollover.cjs`.
 - Mobile sticky ticket bar (`.sticky-buy`) & desktop `.subnav .r`: every
