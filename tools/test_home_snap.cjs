@@ -259,6 +259,13 @@ const mainSnapType = page => page.evaluate(() => getComputedStyle(document.query
         }, [slides, i]);
         assert.deepEqual(hits, []);
       }
+      if (vp.width < 400) {
+        const air = await page.evaluate(() => {
+          const box = s => document.querySelector('.home-contact ' + s).getBoundingClientRect();
+          return [box('.c1').top - box('.follow').bottom, box('.ftr').top - box('.c1').bottom, document.querySelector('.menu-btn').getBoundingClientRect().top - box('.ftr').bottom];
+        });
+        assert.ok(air.every(gap => gap >= 16), `contacts are not cramped (owner, 27.12.2026): ${air}`);
+      }
       await page.locator('.menu-btn').click();
       await page.waitForTimeout(500);
       const menu = await page.evaluate(() => {
