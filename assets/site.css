@@ -613,6 +613,9 @@ body{padding-top:112px}
  .home .home-media .tile .imgs{grid-template-rows:repeat(2,clamp(48px,9.4dvh,60px))}
  .home .home-media .tile .vid{height:clamp(96px,18.6dvh,119px)}
  .home .home-media .tile .cap{margin-top:8px;padding-top:6px}
+ .home .home-locations .venues{row-gap:10px}
+ .home .home-locations .venue-logo{height:46px}
+ .home .home-locations .venue-link{gap:6px}
  .home-contact .news{padding-bottom:10px}
  .home-contact .news>.wrap{row-gap:10px}
  .home-contact .news .col{gap:6px}
